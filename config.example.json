@@ -1,0 +1,32 @@
+{
+  "types": ["anime", "manga"],
+
+  "anilist": {
+    "enabled": true,
+    "mode": "api",
+    "client_id": "PUT_YOUR_ANILIST_CLIENT_ID_HERE",
+    "username": ""
+  },
+
+  "myanimelist": {
+    "enabled": true,
+    "mode": "export",
+    "export_files": {},
+    "client_id": "",
+    "client_secret": ""
+  },
+
+  "kitsu": {
+    "enabled": false,
+    "email": "",
+    "password": ""
+  },
+
+  "mangaupdates": {
+    "enabled": true,
+    "username": "",
+    "password": "",
+    "reading_list_id": 0,
+    "on_hold_list_id": 4
+  }
+}

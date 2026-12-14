@@ -1,0 +1,9 @@
+# Personal data written by OnHold. Never commit these.
+config.json
+tokens.json
+keep.txt
+current.txt
+backups/
+*.xml
+*.xml.gz
+__pycache__/

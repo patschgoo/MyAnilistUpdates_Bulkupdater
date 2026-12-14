@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnHold</title>
+<style>
+@font-face { font-family: "Fira Sans"; src: url(/fonts/FiraSans-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "Fira Sans"; src: url(/fonts/FiraSans-Medium.ttf); font-weight: 500; }
+@font-face { font-family: "Fira Sans"; src: url(/fonts/FiraSans-SemiBold.ttf); font-weight: 600; }
+@font-face { font-family: "Fira Sans"; src: url(/fonts/FiraSans-ExtraBold.ttf); font-weight: 800; }
+
+:root {
+  --mist: #E8ECF2;
+  --card: #FFFFFF;
+  --ink: #172031;
+  --slate: #5A6478;
+  --line: #D3DAE5;
+  --keep: #0F8A7A;
+  --keep-soft: #DCF1ED;
+  --hold: #E39B2E;
+  --hold-ink: #9A5B00;
+  --hold-soft: #FBECD3;
+  --al: #2F9BD8; --mal: #2E51A2; --kitsu: #E5533D; --mu: #7158C9;
+  --stripes: repeating-linear-gradient(-45deg, var(--hold) 0 10px, #EDB45C 10px 20px);
+  font-family: "Fira Sans", "Segoe UI", "Yu Gothic UI", "Meiryo", "IPAGothic", sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--mist); font-size: 15px; line-height: 1.45; accent-color: var(--keep); }
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #5B8DEF; outline-offset: 2px; }
+
+/* ---------- frame ---------- */
+.app { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+.rail { padding: 26px 18px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100vh; }
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 22px; letter-spacing: -0.01em; }
+.mark { display: flex; gap: 4px; }
+.mark i { width: 7px; height: 24px; background: var(--hold); border-radius: 2px; display: block; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: step; }
+.steps button { width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; cursor: pointer; color: var(--slate); font-weight: 500; }
+.steps button::before { counter-increment: step; content: counter(step); width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 600; flex: none; }
+.steps button:hover { background: #DCE2EB; }
+.steps button[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.steps button[aria-current="page"]::before { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rail-foot { margin-top: auto; font-size: 13px; color: var(--slate); }
+.demo-flag { background: var(--hold-soft); color: var(--hold-ink); border-radius: 6px; padding: 8px 10px; font-weight: 500; margin-bottom: 10px; }
+
+main { padding: 30px 40px 120px; max-width: 1240px; width: 100%; min-width: 0; }
+h1 { font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.015em; margin: 0 0 6px; }
+h2 { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+.lede { color: var(--slate); margin: 0 0 26px; max-width: 64ch; }
+
+/* ---------- gauge (the one loud thing) ---------- */
+.gauge { margin: 0 0 30px; }
+.gauge-nums { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+.gauge-num { display: flex; align-items: baseline; gap: 10px; }
+.gauge-num b { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.gauge-num span { color: var(--slate); font-weight: 500; }
+.gauge-num.keep b { color: var(--keep); }
+.gauge-num.hold { flex-direction: row-reverse; }
+.gauge-num.hold b { color: var(--hold-ink); }
+.bar { height: 22px; border-radius: 6px; overflow: hidden; display: flex; background: var(--line); }
+.bar .k { background: var(--keep); transition: width .35s ease; }
+.bar .h { background: var(--stripes); transition: width .35s ease; }
+@media (prefers-reduced-motion: reduce) { .bar .k, .bar .h { transition: none; } }
+
+/* ---------- controls ---------- */
+.btn { border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn:hover { box-shadow: inset 0 0 0 1.5px #AEB8C8; }
+.btn.primary { background: var(--ink); color: #fff; box-shadow: none; }
+.btn.primary:hover { background: #2A3650; }
+.btn.hold { background: var(--hold); color: #2B1A00; box-shadow: none; font-size: 16px; padding: 13px 24px; }
+.btn.hold:hover { background: #D88E1F; }
+.btn:disabled { opacity: .5; cursor: default; }
+.seg { display: inline-flex; align-self: flex-start; background: #DCE2EB; border-radius: 8px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 6px 13px; border-radius: 6px; cursor: pointer; color: var(--slate); font-weight: 500; font-size: 14px; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(23,32,49,.12); }
+.field { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 500; }
+.field input { border: 1.5px solid var(--line); border-radius: 7px; padding: 9px 11px; font-weight: 400; background: #FAFBFD; }
+.field input:focus { border-color: #8FA2C1; outline: none; background: #fff; }
+.field small { color: var(--slate); font-weight: 400; }
+.switch { position: relative; width: 44px; height: 26px; flex: none; }
+.switch input { opacity: 0; position: absolute; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 13px; background: #C5CEDB; transition: background .15s; }
+.switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.switch input:checked + span { background: var(--keep); }
+.switch input:checked + span::after { transform: translateX(18px); }
+.switch input:focus-visible + span { outline: 3px solid #5B8DEF; outline-offset: 2px; }
+
+.chip { display: inline-grid; place-items: center; min-width: 34px; height: 22px; padding: 0 6px; border-radius: 5px; font-size: 11.5px; font-weight: 600; color: #fff; text-decoration: none; letter-spacing: .02em; }
+.chip.anilist { background: var(--al); } .chip.mal { background: var(--mal); } .chip.kitsu { background: var(--kitsu); } .chip.mu { background: var(--mu); }
+.kind { font-size: 12.5px; color: var(--slate); border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; }
+
+/* ---------- connect ---------- */
+.sites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.site { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+.site.off { background: transparent; }
+.site.off .site-body { display: none; }
+.site-head { display: flex; align-items: center; gap: 12px; }
+.site-head h2 { margin: 0; flex: 1; }
+.site-body { display: flex; flex-direction: column; gap: 13px; }
+.note { font-size: 13.5px; color: var(--slate); margin: 0; }
+.row-actions { display: flex; gap: 10px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+.types { display: flex; gap: 18px; align-items: center; margin: 0 0 18px; }
+.types label { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+
+/* ---------- choose ---------- */
+.choose { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.search { flex: 1; min-width: 180px; border: 1.5px solid var(--line); border-radius: 8px; padding: 9px 12px; background: var(--card); }
+.list { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.item { display: grid; grid-template-columns: 5px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 11px 16px 11px 0; border-top: 1px solid #E7EBF1; }
+.item:first-child { border-top: 0; }
+.item .edge { align-self: stretch; background: var(--stripes); }
+.item.keep .edge { background: var(--keep); }
+.item.linked .edge { background: repeating-linear-gradient(180deg, var(--keep) 0 5px, transparent 5px 9px); }
+.item .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .alt { font-size: 13px; color: var(--slate); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .meta { display: flex; gap: 6px; align-items: center; }
+.item .state { display: flex; align-items: center; gap: 10px; width: 172px; justify-content: flex-end; font-size: 13.5px; font-weight: 500; }
+.item .state em { font-style: normal; color: var(--hold-ink); }
+.item.keep .state em, .item.linked .state em { color: var(--keep); }
+.count { color: var(--slate); font-size: 14px; margin: 0 0 10px; }
+.keepbox { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; position: sticky; top: 20px; }
+.keepbox ul { list-style: none; margin: 0 0 14px; padding: 0; max-height: 52vh; overflow: auto; }
+.keepbox li { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-top: 1px solid #E7EBF1; font-size: 14px; }
+.keepbox li:first-child { border-top: 0; }
+.keepbox li span { flex: 1; overflow-wrap: anywhere; }
+.keepbox li.miss span::after { content: "No match"; display: inline-block; margin-left: 8px; font-size: 11.5px; font-weight: 600; color: var(--hold-ink); background: var(--hold-soft); border-radius: 4px; padding: 0 6px; }
+.keepbox .sugg { display: block; font-size: 12.5px; color: var(--slate); margin-top: 2px; }
+.keepbox .sugg button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: var(--ink); font-size: 12.5px; }
+.x { background: none; border: 0; cursor: pointer; color: var(--slate); font-size: 18px; line-height: 1; padding: 0 4px; border-radius: 4px; }
+.x:hover { color: var(--ink); background: var(--mist); }
+.keepbox form { display: flex; gap: 8px; }
+.keepbox form input { flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 7px; padding: 8px 10px; }
+
+.empty { background: var(--card); border: 1.5px dashed #B9C3D3; border-radius: 12px; padding: 56px 32px; text-align: center; }
+.empty p { color: var(--slate); max-width: 46ch; margin: 8px auto 22px; }
+
+/* ---------- review ---------- */
+table.sum { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 22px; }
+table.sum th { text-align: left; font-size: 13px; font-weight: 500; color: var(--slate); padding: 11px 16px; border-bottom: 1px solid var(--line); background: #F6F8FB; }
+table.sum td { padding: 13px 16px; border-top: 1px solid #E7EBF1; }
+table.sum td.n { font-variant-numeric: tabular-nums; font-weight: 600; }
+table.sum td.n.h { color: var(--hold-ink); }
+table.sum td.n.k { color: var(--keep); }
+.how { font-size: 14px; color: var(--slate); }
+.warn { background: var(--hold-soft); border-radius: 12px; padding: 16px 20px; margin-bottom: 22px; }
+.warn h2 { font-size: 16px; margin-bottom: 6px; color: var(--hold-ink); }
+.warn ul { margin: 0; padding-left: 18px; }
+.holdgrid { columns: 2 280px; column-gap: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 20px; margin-bottom: 90px; }
+.holdgrid div { break-inside: avoid; display: flex; gap: 8px; align-items: center; padding: 5px 0; font-size: 14px; }
+.holdgrid div span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actionbar { position: fixed; left: 236px; right: 0; bottom: 0; background: rgba(255,255,255,.94); backdrop-filter: blur(6px); border-top: 1px solid var(--line); padding: 14px 40px; display: flex; align-items: center; gap: 18px; z-index: 5; }
+.actionbar p { margin: 0; color: var(--slate); font-size: 14px; flex: 1; }
+.done { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 22px; }
+.done h2 { font-size: 22px; }
+.files { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+.file { border: 1.5px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.file b { font-weight: 600; overflow-wrap: anywhere; }
+.file .links { display: flex; gap: 14px; font-size: 14px; font-weight: 500; }
+
+/* ---------- activity + dialogs ---------- */
+.activity { position: fixed; right: 22px; bottom: 22px; width: 420px; max-width: calc(100vw - 44px); background: var(--ink); color: #E6EBF3; border-radius: 12px; z-index: 20; box-shadow: 0 10px 30px rgba(23,32,49,.25); overflow: hidden; }
+.activity header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-weight: 600; }
+.activity header .x { color: #9AA6BB; }
+.activity header .x:hover { background: #2A3650; color: #fff; }
+.activity pre { margin: 0; padding: 0 16px 14px; max-height: 220px; overflow: auto; font: 12.5px/1.5 "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; white-space: pre-wrap; color: #C4CDDB; }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #4A5873; border-top-color: var(--hold); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scrim { position: fixed; inset: 0; background: rgba(23,32,49,.45); display: grid; place-items: center; z-index: 30; padding: 20px; }
+.dialog { background: var(--card); border-radius: 14px; padding: 24px; width: 440px; max-width: 100%; }
+.dialog h2 { font-size: 20px; }
+.dialog p { color: var(--slate); margin: 0 0 16px; }
+.dialog .row-actions { justify-content: flex-end; margin-top: 18px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); top: 18px; background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; z-index: 40; font-weight: 500; }
+.toast.bad { background: #A2361F; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 14px 16px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .steps { flex-direction: row; overflow-x: auto; width: 100%; min-width: 0; }
+  .steps button { white-space: nowrap; padding: 8px 10px; }
+  .rail-foot { display: none; }
+  main { padding: 20px 16px 120px; }
+  .choose, .sites { grid-template-columns: minmax(0, 1fr); }
+  .toolbar .seg button { padding: 6px 10px; }
+  .search { flex-basis: 100%; }
+  h1 { font-size: 26px; }
+  .keepbox { position: static; }
+  .item .state { width: auto; }
+  .item .state em { display: none; }
+  .item .meta { display: none; }
+  .gauge-num b { font-size: 38px; }
+  .actionbar { left: 0; padding: 12px 16px; }
+  .actionbar p { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Steps">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>OnHold</div>
+    <ol class="steps" id="steps"></ol>
+    <div class="rail-foot" id="railfoot"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="layer"></div>
+
+<script>
+const SITES = [
+  ["anilist", "AniList", "AL"], ["mal", "MyAnimeList", "MAL"],
+  ["kitsu", "Kitsu", "KI"], ["mu", "MangaUpdates", "MU"],
+];
+const CFGKEY = { anilist: "anilist", mal: "myanimelist", kitsu: "kitsu", mu: "mangaupdates" };
+const VIEWS = [["connect", "Connect sites"], ["choose", "Choose what stays"], ["review", "Review and apply"], ["undo", "Undo"]];
+let S = null, view = "choose", q = "", kindF = "all", stateF = "all", polling = false, logOpen = false;
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = k => SITES.find(s => s[0] === k)[2];
+const nice = k => SITES.find(s => s[0] === k)[1];
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok && data.error) toast(data.error, true);
+  return data;
+}
+function toast(msg, bad) {
+  const t = document.createElement("div");
+  t.className = "toast" + (bad ? " bad" : "");
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3800);
+}
+async function refresh() {
+  S = await api("/api/state");
+  render();
+  if (S.job.running) poll();
+}
+
+/* ---------- jobs ---------- */
+async function runJob(path) {
+  const j = await api(path, {});
+  if (j.running) { logOpen = true; S.job = j; renderActivity(); poll(); }
+  else if (j.error) toast(j.error, true);
+}
+async function poll() {
+  if (polling) return;
+  polling = true;
+  while (true) {
+    const j = await api("/api/job");
+    S.job = j;
+    renderActivity();
+    if (j.prompt) await showPrompt(j.prompt);
+    if (!j.running) break;
+    await new Promise(r => setTimeout(r, 600));
+  }
+  polling = false;
+  const name = S.job.name, err = S.job.error;
+  S = await api("/api/state");
+  if (err) toast(err, true);
+  else if (name === "scan") { toast("Lists loaded"); }
+  else if (name === "apply") { toast("Put on hold"); view = "review"; }
+  else if (name === "undo") { toast("Moved back"); }
+  else if (name === "login") { toast("Signed in"); }
+  render();
+}
+function showPrompt(p) {
+  return new Promise(resolve => {
+    const layer = $("#layer");
+    layer.innerHTML = `<div class="scrim"><form class="dialog" id="pf">
+      <h2>${p.hidden ? "Password needed" : "Input needed"}</h2>
+      <p>${esc(p.text.replace(/^\[[^\]]+\]\s*/, ""))}</p>
+      <div class="field"><input id="pv" type="${p.hidden ? "password" : "text"}" autocomplete="off" required></div>
+      <div class="row-actions"><button type="button" class="btn" id="pc">Cancel</button><button class="btn primary">Continue</button></div>
+    </form></div>`;
+    $("#pv").focus();
+    const done = async v => { layer.innerHTML = ""; await api("/api/answer", { value: v }); resolve(); };
+    $("#pf").onsubmit = e => { e.preventDefault(); done($("#pv").value); };
+    $("#pc").onclick = () => done(null);
+  });
+}
+function renderActivity() {
+  let box = $("#activity");
+  const j = S.job;
+  if (!logOpen || !j.name) { box && box.remove(); return; }
+  if (!box) { box = document.createElement("section"); box.id = "activity"; box.className = "activity"; document.body.appendChild(box); }
+  const title = { scan: "Loading your lists", apply: "Putting entries on hold", undo: "Moving entries back", login: "Signing in" }[j.name] || "Working";
+  box.innerHTML = `<header>${j.running ? '<span class="spin" aria-hidden="true"></span>' : ""}<span style="flex:1">${j.running ? title : j.error ? "Stopped with an error" : "Finished"}</span>
+    <button class="x" aria-label="Close activity" onclick="logOpen=false;renderActivity()">×</button></header><pre>${esc(j.log.trim())}</pre>`;
+  const pre = $("pre", box); pre.scrollTop = pre.scrollHeight;
+}
+
+/* ---------- render ---------- */
+function render() {
+  $("#steps").innerHTML = VIEWS.map(([k, label]) =>
+    `<li><button ${k === view ? 'aria-current="page"' : ""} onclick="go('${k}')">${label}</button></li>`).join("");
+  $("#railfoot").innerHTML = (S.demo ? `<div class="demo-flag">Demo mode with sample data. Nothing is changed on any site.</div>` : "") +
+    `Runs on your PC. Your logins stay in this folder.`;
+  const m = $("#main");
+  m.innerHTML = { connect: vConnect, choose: vChoose, review: vReview, undo: vUndo }[view]();
+  ({ connect: wireConnect, choose: wireChoose, review: wireReview, undo: () => {} })[view]();
+  renderActivity();
+}
+function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+function totals() {
+  const rows = S.rows || [];
+  const keep = rows.filter(r => r.keep).length;
+  return { keep, hold: rows.length - keep, all: rows.length };
+}
+function gauge() {
+  const t = totals();
+  if (!S.rows) return "";
+  const k = t.all ? (t.keep / t.all * 100) : 0;
+  return `<section class="gauge" aria-label="Summary">
+    <div class="gauge-nums">
+      <div class="gauge-num keep"><b>${t.keep}</b><span>stay active</span></div>
+      <div class="gauge-num hold"><b>${t.hold}</b><span>go on hold</span></div>
+    </div>
+    <div class="bar" role="img" aria-label="${t.keep} stay active, ${t.hold} go on hold"><div class="k" style="width:${k}%"></div><div class="h" style="width:${100 - k}%"></div></div>
+  </section>`;
+}
+
+/* connect */
+function vConnect() {
+  const c = S.config, types = c.types || ["anime", "manga"];
+  const panel = (key, body) => {
+    const sc = c[CFGKEY[key]] || {};
+    return `<section class="site ${sc.enabled ? "" : "off"}" data-site="${key}">
+      <div class="site-head"><span class="chip ${key}">${short(key)}</span><h2>${nice(key)}</h2>
+        <label class="switch" title="Use ${nice(key)}"><input type="checkbox" data-k="enabled" ${sc.enabled ? "checked" : ""} aria-label="Use ${nice(key)}"><span></span></label></div>
+      <div class="site-body">${body(sc)}</div></section>`;
+  };
+  const seg = (name, cur, opts) => `<div class="seg" role="group" data-seg="${name}">${opts.map(([v, l]) =>
+    `<button type="button" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
+  const f = (k, label, v, help, type = "text") => `<label class="field">${label}<input data-k="${k}" type="${type}" value="${esc(v || "")}" autocomplete="off">${help ? `<small>${help}</small>` : ""}</label>`;
+  return `<h1>Connect your sites</h1>
+  <p class="lede">Pick the sites you track on and how OnHold should reach them. Changes are only made after you review them.</p>
+  <div class="types"><span style="color:var(--slate)">Include</span>
+    <label><input type="checkbox" id="tAnime" ${types.includes("anime") ? "checked" : ""}> Anime</label>
+    <label><input type="checkbox" id="tManga" ${types.includes("manga") ? "checked" : ""}> Manga</label></div>
+  <div class="sites">
+    ${panel("anilist", sc => {
+      const mode = sc.mode || "api";
+      return seg("mode", mode, [["api", "API client"], ["file", "Import file"]]) +
+        (mode === "api"
+          ? f("client_id", "Client ID", sc.client_id?.startsWith("PUT_") ? "" : sc.client_id, 'Create one at anilist.co/settings/developer with redirect URL <b>https://anilist.co/api/v2/oauth/pin</b>. It\'s approved instantly.')
+          : f("username", "AniList username", sc.username, "Your list has to be public. You'll upload the result at anilist.co/settings/import."));
+    })}
+    ${panel("mal", sc => {
+      const mode = sc.mode || "export";
+      return seg("mode", mode, [["export", "Export file"], ["api", "API client"]]) +
+        (mode === "export"
+          ? `<p class="note">Export your anime and manga list at myanimelist.net/panel.php?go=export and put both files in the OnHold folder. You'll upload the result on MAL's import page. No API client needed.</p>`
+          : f("client_id", "Client ID", sc.client_id, "From myanimelist.net/apiconfig, redirect URL <b>http://localhost:8765/callback</b>.") + f("client_secret", "Client secret (if MAL shows one)", sc.client_secret));
+    })}
+    ${panel("kitsu", sc => f("email", "Email", sc.email) + f("password", "Password", sc.password, "Leave empty to be asked when needed.", "password"))}
+    ${panel("mu", sc => f("username", "Username", sc.username) + f("password", "Password", sc.password, "Leave empty to be asked when needed.", "password"))}
+  </div>
+  <div class="row-actions"><button class="btn primary" id="saveLogin">Save and sign in</button><button class="btn" id="save">Save</button></div>`;
+}
+function collectConfig() {
+  const out = { types: [$("#tAnime").checked && "anime", $("#tManga").checked && "manga"].filter(Boolean) };
+  document.querySelectorAll(".site").forEach(p => {
+    const k = CFGKEY[p.dataset.site], o = {};
+    p.querySelectorAll("input[data-k]").forEach(i => o[i.dataset.k] = i.type === "checkbox" ? i.checked : i.value.trim());
+    const seg = p.querySelector('[data-seg] [aria-pressed="true"]');
+    if (seg) o.mode = seg.dataset.v;
+    out[k] = o;
+  });
+  return out;
+}
+function wireConnect() {
+  document.querySelectorAll(".site").forEach(p => {
+    p.querySelector('[data-k="enabled"]').onchange = async () => { S = await api("/api/config", { config: collectConfig() }); render(); };
+    p.querySelectorAll("[data-seg] button").forEach(b => b.onclick = async () => {
+      const cfg = collectConfig(); cfg[CFGKEY[p.dataset.site]].mode = b.dataset.v;
+      S = await api("/api/config", { config: cfg }); render();
+    });
+  });
+  $("#save").onclick = async () => { S = await api("/api/config", { config: collectConfig() }); render(); toast("Saved"); };
+  $("#saveLogin").onclick = async () => { S = await api("/api/config", { config: collectConfig() }); render(); runJob("/api/login"); };
+}
+
+/* choose */
+function rowState(r) { return r.keep === "list" ? "keep" : r.keep === "linked" ? "linked" : "hold"; }
+function vChoose() {
+  const head = `<h1>Choose what stays active</h1>
+    <p class="lede">Switch on the series you're actually still reading or watching. Everything else goes on hold. A series that's on several sites is one row, so one switch covers all of them.</p>`;
+  if (!S.rows) return head + `<div class="empty"><h2>Load your lists to start</h2>
+      <p>OnHold reads everything you're currently reading or watching on your connected sites. Nothing changes yet.</p>
+      <button class="btn primary" id="scan">Load my lists</button></div>`;
+  const rows = S.rows.filter(r => (kindF === "all" || r.kind === kindF) &&
+    (stateF === "all" || (stateF === "keep" ? r.keep : !r.keep)) &&
+    (!q || (r.title + " " + r.alt.join(" ")).toLowerCase().includes(q.toLowerCase())));
+  const seg = (id, cur, opts) => `<div class="seg" role="group" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
+  const items = rows.map(r => {
+    const st = rowState(r);
+    const label = st === "hold" ? "On hold" : "Stays active";
+    return `<div class="item ${st}"><div class="edge"></div>
+      <div><div class="t" title="${esc(r.title)}">${esc(r.title)}</div>${r.alt.length ? `<div class="alt">${esc(r.alt.join(" / "))}</div>` : ""}</div>
+      <div class="meta"><span class="kind">${r.kind}</span>${r.sites.map(s => `<a class="chip ${s.site}" href="${esc(s.url)}" target="_blank" rel="noopener" title="Open on ${nice(s.site)}">${short(s.site)}</a>`).join("")}</div>
+      <div class="state"><em>${label}</em><label class="switch"><input type="checkbox" data-ids="${r.ids.join(",")}" ${r.keep ? "checked" : ""} aria-label="${esc(r.title)} stays active"><span></span></label></div>
+    </div>`;
+  }).join("");
+  const sugg = S.suggest || {};
+  const keepList = S.keep_lines.map(l => {
+    const miss = S.unmatched.includes(l);
+    const s = miss && sugg[l] && sugg[l][0];
+    return `<li class="${miss ? "miss" : ""}"><span>${esc(l.replace(/\s*\[[^\]]+\]\s*$/, ""))}${s ? `<span class="sugg">Did you mean <button data-fix="${esc(l)}" data-to="${esc(s)}">${esc(s)}</button>?</span>` : ""}</span>
+      <button class="x" data-del="${esc(l)}" aria-label="Remove ${esc(l)}">×</button></li>`;
+  }).join("");
+  return head + gauge() + `<div class="choose"><div>
+      <div class="toolbar"><input class="search" id="q" type="search" placeholder="Search titles" value="${esc(q)}" aria-label="Search titles">
+        ${seg("kindF", kindF, [["all", "All"], ["anime", "Anime"], ["manga", "Manga"]])}
+        ${seg("stateF", stateF, [["all", "Everything"], ["keep", "Active"], ["hold", "On hold"]])}
+        <button class="btn" id="scan">Reload</button></div>
+      <p class="count">${rows.length} of ${S.rows.length} series</p>
+      <div class="list">${items || `<div class="empty" style="border:0">No series match these filters.</div>`}</div>
+    </div>
+    <aside class="keepbox"><h2>Your keep list</h2>
+      <ul>${keepList || `<li><span style="color:var(--slate)">Empty. Switch a series on, or add a title below.</span></li>`}</ul>
+      <form id="addf"><input id="addv" placeholder="Add a title" aria-label="Add a title"><button class="btn">Add</button></form>
+    </aside></div>`;
+}
+function wireChoose() {
+  const scan = $("#scan"); if (scan) scan.onclick = () => runJob("/api/scan");
+  if (!S.rows) return;
+  $("#q").oninput = e => { q = e.target.value; const pos = e.target.selectionStart; render(); const i = $("#q"); i.focus(); i.setSelectionRange(pos, pos); };
+  document.querySelectorAll("#kindF button").forEach(b => b.onclick = () => { kindF = b.dataset.v; render(); });
+  document.querySelectorAll("#stateF button").forEach(b => b.onclick = () => { stateF = b.dataset.v; render(); });
+  document.querySelectorAll(".item input").forEach(i => i.onchange = async () => {
+    S = await api("/api/toggle", { ids: i.dataset.ids.split(",").map(Number) }); render();
+  });
+  const save = async lines => { S = await api("/api/keep", { lines }); render(); };
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => save(S.keep_lines.filter(l => l !== b.dataset.del)));
+  document.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => save(S.keep_lines.map(l => l === b.dataset.fix ? b.dataset.to : l)));
+  $("#addf").onsubmit = e => { e.preventDefault(); const v = $("#addv").value.trim(); if (v) save([...S.keep_lines, v]); };
+}
+
+/* review */
+function vReview() {
+  const head = `<h1>Review and put on hold</h1>`;
+  if (!S.rows) return head + `<p class="lede">Load your lists first.</p><div class="empty"><h2>Nothing to review yet</h2><p>Go to "Choose what stays" and load your lists.</p><button class="btn primary" onclick="go('choose')">Choose what stays</button></div>`;
+  let done = "";
+  if (S.applied) {
+    const imports = S.files.filter(f => !f.undo);
+    done = `<section class="done"><h2>${S.applied.count} entries handled</h2>
+      <p class="note">Sites connected directly are already updated.${imports.length ? " For the files below, upload each one on the site's import page to finish." : ""}</p>
+      ${imports.length ? `<div class="files">${imports.map(f => `<div class="file"><span class="chip ${f.site === "AniList" ? "anilist" : "mal"}" style="justify-self:start;width:max-content">${f.site === "AniList" ? "AL" : "MAL"}</span>
+        <b>${esc(f.name)}</b><span class="note">${f.site} ${f.kind} list</span>
+        <div class="links"><a href="/files/${encodeURIComponent(f.name)}">Download</a><a href="${f.import_page}" target="_blank" rel="noopener">Open import page</a></div></div>`).join("")}</div>` : ""}
+    </section>`;
+  }
+  const how = (m, k) => m === "direct" ? "Changed directly" : `Import file you upload on ${nice(k)}`;
+  const sites = Object.entries(S.per_site).map(([k, v]) => `<tr><td><span class="chip ${k}">${short(k)}</span>&nbsp; ${v.name}</td>
+    <td class="n k">${v.keep}</td><td class="n h">${v.hold}</td><td class="how">${how(v.method, k)}</td></tr>`).join("");
+  const warn = S.unmatched.length ? `<section class="warn"><h2>${S.unmatched.length} keep-list ${S.unmatched.length === 1 ? "title doesn't" : "titles don't"} match anything</h2>
+    <ul>${S.unmatched.map(u => `<li>${esc(u)}${S.suggest[u]?.length ? `: did you mean ${esc(S.suggest[u][0])}?` : ""}</li>`).join("")}</ul>
+    <p class="note" style="margin-top:8px">If you're still reading these, fix them under "Choose what stays" first, or they'll go on hold.</p></section>` : "";
+  const hold = S.rows.filter(r => !r.keep);
+  const t = totals();
+  return head + `<p class="lede">This is what will happen on each site. A backup is saved first, and you can undo everything afterwards.</p>` +
+    done + gauge() + `<table class="sum"><thead><tr><th>Site</th><th>Stay active</th><th>Go on hold</th><th>How it's applied</th></tr></thead><tbody>${sites}</tbody></table>` +
+    warn + `<h2>Going on hold</h2><div class="holdgrid">${hold.map(r => `<div><span title="${esc(r.title)}">${esc(r.title)}</span>${r.sites.map(s => `<span class="chip ${s.site}" style="flex:none">${short(s.site)}</span>`).join("")}</div>`).join("") || "<div>Nothing. Every series stays active.</div>"}</div>` +
+    (S.applied ? "" : `<div class="actionbar"><p>You'll be asked to confirm. Everything can be undone afterwards.</p>
+      <button class="btn" onclick="go('choose')">Back to choosing</button>
+      <button class="btn hold" id="apply" ${t.hold ? "" : "disabled"}>Put ${t.hold} on hold</button></div>`);
+}
+function wireReview() {
+  const b = $("#apply"); if (!b) return;
+  b.onclick = () => {
+    const t = totals();
+    $("#layer").innerHTML = `<div class="scrim"><div class="dialog"><h2>Put ${t.hold} series on hold?</h2>
+      <p>${t.keep} stay active. Connected sites change right away. Import files are written for AniList and MAL in file mode. You can undo this later.</p>
+      <div class="row-actions"><button class="btn" id="no">Cancel</button><button class="btn hold" id="yes">Put on hold</button></div></div></div>`;
+    $("#no").onclick = () => $("#layer").innerHTML = "";
+    $("#yes").onclick = () => { $("#layer").innerHTML = ""; runJob("/api/apply"); };
+  };
+}
+
+/* undo */
+function vUndo() {
+  const u = S.undo;
+  const undoFiles = S.files.filter(f => f.undo);
+  return `<h1>Undo</h1><p class="lede">Move the last batch back to Reading or Watching. Sites connected directly are changed right away. For file mode you get undo files to upload.</p>` +
+    (u ? `<section class="done"><h2>Last run put ${u.count} entries on hold</h2><p class="note">Run from ${esc(u.time.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d).*/, "$3.$2.$1 at $4:$5"))}</p>
+      <div class="row-actions"><button class="btn primary" onclick="runJob('/api/undo')">Move them back</button></div></section>`
+      : `<div class="empty"><h2>Nothing to undo</h2><p>After you put series on hold, you can move them back here.</p></div>`) +
+    (undoFiles.length ? `<h2 style="margin-top:26px">Undo files</h2><div class="files">${undoFiles.map(f => `<div class="file"><b>${esc(f.name)}</b><span class="note">${f.site} ${f.kind} list, ${f.time}</span>
+      <div class="links"><a href="/files/${encodeURIComponent(f.name)}">Download</a><a href="${f.import_page}" target="_blank" rel="noopener">Open import page</a></div></div>`).join("")}</div>` : "");
+}
+
+const params = new URLSearchParams(location.search);
+if (params.get("view")) view = params.get("view");
+refresh().then(() => { if (!S.rows && !params.get("view")) { const c = S.config; const any = ["anilist", "myanimelist", "kitsu", "mangaupdates"].some(k => c[k]?.enabled); if (!any) go("connect"); } });
+</script>
+</body>
+</html>
