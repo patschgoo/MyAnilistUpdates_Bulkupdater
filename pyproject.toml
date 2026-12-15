@@ -20,7 +20,7 @@ sources = [
 ]
 requires = []
 icon = "icons/onhold"
-splash_background_color = "#E39B2E"
+splash_background_color = "#172031"  # also the adaptive icon background
 
 [tool.briefcase.app.onhold_android.android]
 requires = ["toga-android~=0.6.0"]
