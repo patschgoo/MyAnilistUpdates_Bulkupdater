@@ -5,8 +5,8 @@ project_name = "OnHold"
 bundle = "io.github.patschgoo"
 version = "1.0.2"
 url = "https://github.com/patschgoo/MyAnilistUpdates_Bulkupdater"
-author = "patschgoo"
-author_email = "noreply@github.com"
+license = "LicenseRef-Proprietary"
+authors = [{name = "patschgoo"}]
 
 [tool.briefcase.app.onhold_android]
 formal_name = "OnHold"
