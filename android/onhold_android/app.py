@@ -22,6 +22,8 @@ from java import jarray, jbyte, jclass
 import onhold as oh
 import onhold_app as ohapp
 
+from . import update
+
 Activity = jclass("android.app.Activity")
 ContentValues = jclass("android.content.ContentValues")
 Environment = jclass("android.os.Environment")
@@ -37,6 +39,8 @@ class OnHold(toga.App):
         os.makedirs(home, exist_ok=True)
         oh.set_home(home)
         ohapp.ANDROID = True
+        ohapp.UPDATED = ohapp.updated_note()
+        ohapp.INSTALL_UPDATE = lambda path: update.install(self._impl.native, path)
         webbrowser.open = self.open_external  # sign-in pages open in the phone's browser
 
         srv = None

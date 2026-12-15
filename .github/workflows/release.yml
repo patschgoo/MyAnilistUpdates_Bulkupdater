@@ -24,7 +24,11 @@ jobs:
           python-version: "3.12"
 
       - name: Build OnHold.exe
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
+          if ($env:TAG -match '^v[0-9]') { (Get-Content onhold_app.py) -replace '^VERSION = "dev"', "VERSION = `"$env:TAG`"" | Set-Content -Encoding utf8 onhold_app.py }
+          Select-String -Path onhold_app.py -Pattern '^VERSION ='
           python -m pip install --upgrade pip pyinstaller
           python -m PyInstaller OnHold.spec --noconfirm
           Copy-Item dist/OnHold.exe dist/OnHold-demo.exe
@@ -40,8 +44,32 @@ jobs:
             Start-Sleep -Seconds 2
             try { if ((Invoke-WebRequest "http://127.0.0.1:8799/api/state" -UseBasicParsing).StatusCode -eq 200) { $ok = $true; break } } catch {}
           }
-          Stop-Process -Id $p.Id -Force
-          if (-not $ok) { throw "OnHold-demo.exe did not start" }
+          if (-not $ok) { Stop-Process -Id $p.Id -Force; throw "OnHold-demo.exe did not start" }
+
+          # Update button: a PR build is version "dev", so it updates itself to the latest release
+          if ($env:GITHUB_EVENT_NAME -eq "pull_request") {
+            Invoke-WebRequest "http://127.0.0.1:8799/api/update" -Method Post -Body "{}" -ContentType "application/json" -UseBasicParsing | Out-Null
+            $job = $null
+            foreach ($i in 1..60) {
+              Start-Sleep -Seconds 2
+              try { $job = Invoke-RestMethod "http://127.0.0.1:8799/api/job" } catch { break }
+              if (-not $job.running) { break }
+            }
+            if ($job -and $job.error) { throw "Update failed: $($job.error)" }
+            $restarted = $false
+            foreach ($i in 1..30) {
+              Start-Sleep -Seconds 2
+              foreach ($port in 8799, 8800) {
+                try { if ((Invoke-WebRequest "http://127.0.0.1:$port/api/state" -UseBasicParsing).StatusCode -eq 200) { $restarted = $true } } catch {}
+              }
+              if ($restarted -and (Test-Path "$dir/OnHold-demo.exe.old")) { break }
+            }
+            Get-ChildItem $dir
+            if (-not (Test-Path "$dir/OnHold-demo.exe.old")) { throw "The exe was not swapped" }
+            if (-not $restarted) { throw "OnHold did not restart after updating" }
+            Write-Output "Update and restart OK"
+          }
+          Get-Process OnHold-demo -ErrorAction SilentlyContinue | Stop-Process -Force
 
       - uses: actions/upload-artifact@v4
         with:
@@ -63,7 +91,8 @@ jobs:
 
       - name: Build OnHold.apk
         run: |
-          case "$TAG" in v[0-9]*) VERSION="${TAG#v}" ;; *) VERSION="0.0.1" ;; esac
+          case "$TAG" in v[0-9]*) VERSION="${TAG#v}"; sed -i "s/^VERSION = \"dev\"/VERSION = \"$TAG\"/" onhold_app.py ;; *) VERSION="0.0.1" ;; esac
+          grep '^VERSION =' onhold_app.py
           python -m pip install --upgrade pip briefcase==0.4.8
           briefcase create android --no-input -C "version='$VERSION'"
           briefcase build android --no-input -C "version='$VERSION'"
@@ -109,7 +138,7 @@ jobs:
         run: python3 -m py_compile onhold.py onhold_app.py
 
       - name: Build onhold.zip
-        run: git archive --format=zip --prefix=onhold/ -o onhold.zip HEAD -- . ':!.gitignore' ':!.github' ':!OnHold.spec' ':!pyproject.toml' ':!android'
+        run: git archive --format=zip --prefix=onhold/ -o onhold.zip HEAD -- . ':!.gitignore' ':!.github' ':!OnHold.spec' ':!pyproject.toml' ':!android' ':!icons'
 
       - uses: actions/download-artifact@v4
         with:

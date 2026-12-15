@@ -13,4 +13,5 @@ exe = EXE(
     name="OnHold",
     console=True,  # the black window: closing it stops the app
     upx=False,
+    icon="icons/onhold.ico",
 )

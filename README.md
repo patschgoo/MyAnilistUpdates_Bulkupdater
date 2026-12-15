@@ -44,6 +44,11 @@ opens in your browser; keep the black console window open while you use it. To
 look around first with made-up data, double-click **`OnHold-demo.exe`** (or
 `OnHold demo.bat`). Demo mode changes nothing.
 
+**Updates:** the *Update* button next to the name checks for a new release.
+It turns orange when there is one; tap it to download and install it. On
+Android 12+ updates install without asking after the first one; on Windows the
+exe replaces itself and reopens.
+
 1. **Connect sites**: switch the sites on, pick how each connects, then
    click *Save and sign in*.
 2. **Choose what stays**: click *Load my lists*. A series that's on several
