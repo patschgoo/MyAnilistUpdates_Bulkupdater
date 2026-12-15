@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (e.g. v1.0.1)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the scripts compile
+        run: python3 -m py_compile onhold.py onhold_app.py
+
+      - name: Build onhold.zip
+        run: git archive --format=zip --prefix=onhold/ -o onhold.zip HEAD -- . ':!.gitignore' ':!.github'
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" onhold.zip --clobber
+          else
+            gh release create "$TAG" onhold.zip --title "OnHold $TAG" --notes-file .github/release-notes.md --target "$GITHUB_SHA"
+          fi
