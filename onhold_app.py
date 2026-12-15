@@ -289,7 +289,15 @@ def swap_exe(path):
     os.replace(exe, old)
     os.replace(path, exe)
     print("Updated. OnHold restarts in a new window; you can close this one.")
-    subprocess.Popen([exe] + sys.argv[1:], creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+    # A fresh, independent OnHold: PyInstaller would otherwise reuse this run's unpack folder,
+    # and its job object would close the new process together with this one.
+    env = {**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
+    flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
+    try:
+        subprocess.Popen([exe] + sys.argv[1:], env=env,
+                         creationflags=flags | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0))
+    except OSError:
+        subprocess.Popen([exe] + sys.argv[1:], env=env, creationflags=flags)
     threading.Timer(1.5, lambda: os._exit(0)).start()
 
 
