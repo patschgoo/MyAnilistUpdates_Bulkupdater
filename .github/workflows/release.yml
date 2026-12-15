@@ -68,7 +68,7 @@ jobs:
           briefcase create android --no-input -C "version='$VERSION'"
           briefcase build android --no-input -C "version='$VERSION'"
           briefcase package android -p apk --no-input -C "version='$VERSION'"
-          APKSIGNER=$(ls -d ~/.cache/briefcase/tools/android_sdk/build-tools/*/ | sort -V | tail -1)apksigner
+          APKSIGNER=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/ ~/.cache/briefcase/tools/android_sdk/build-tools/*/ 2>/dev/null | sort -V | tail -1)apksigner
           "$APKSIGNER" sign --ks android/onhold.keystore --ks-pass pass:onhold-public --ks-key-alias onhold \
             --out OnHold.apk dist/*.apk
           "$APKSIGNER" verify OnHold.apk
