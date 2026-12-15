@@ -36,7 +36,15 @@ if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
   grep -E "OnHold update|Traceback|FATAL|AndroidRuntime" smoke/logcat-update.txt | tail -40
   python3 -c "import json; e=json.load(open('smoke/job.json'))['error']; assert not e, e"
   if grep -q "FATAL EXCEPTION" smoke/logcat-update.txt; then echo "App crashed during update"; exit 1; fi
-  adb shell dumpsys activity activities | grep -iE "packageinstaller|InstallStart|ResumedActivity" | head -5
-  adb shell dumpsys activity activities | grep -qi "packageinstaller" || { echo "Android's update confirm screen did not appear"; exit 1; }
+  # Either Android installed it straight away (the app closes, version changes)
+  # or it shows its confirm screen because adb did the first install.
+  adb shell dumpsys package io.github.patschgoo.onhold_android | grep -E "versionName|installerPackageName"
+  if adb shell dumpsys package io.github.patschgoo.onhold_android | grep -q "versionName=0.0.1"; then
+    adb shell dumpsys activity activities | grep -iE "packageinstaller|ResumedActivity" | head -5
+    adb shell dumpsys activity activities | grep -qi "packageinstaller" || { echo "Not installed and no confirm screen"; exit 1; }
+    echo "confirm screen shown"
+  else
+    echo "installed without asking"
+  fi
   echo "android update OK"
 fi
