@@ -19,6 +19,8 @@ sources = [
     "config.example.json",
 ]
 requires = []
+icon = "icons/onhold"
+splash_background_color = "#E39B2E"
 
 [tool.briefcase.app.onhold_android.android]
 requires = ["toga-android~=0.6.0"]
@@ -29,5 +31,13 @@ build_gradle_dependencies = [
     "androidx.webkit:webkit:1.15.0",
 ]
 build_gradle_extra_content = """
-chaquopy.defaultConfig.staticProxy("toga_android.widgets.internal.webview")
+chaquopy.defaultConfig.staticProxy("toga_android.widgets.internal.webview", "onhold_android.update")
+"""
+# In-app updates (android/onhold_android/update.py). PyApplication starts Python
+# before the update receiver runs, even when the app isn't open.
+permission."android.permission.REQUEST_INSTALL_PACKAGES" = true
+permission."android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" = true
+android_manifest_application_attrs_extra_content = 'android:name="com.chaquo.python.android.PyApplication"'
+android_manifest_application_extra_content = """
+<receiver android:name="onhold_android.update.UpdateReceiver" android:exported="false" />
 """

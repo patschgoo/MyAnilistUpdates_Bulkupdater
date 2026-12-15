@@ -22,6 +22,8 @@ from java import jarray, jbyte, jclass
 import onhold as oh
 import onhold_app as ohapp
 
+from . import update
+
 Activity = jclass("android.app.Activity")
 ContentValues = jclass("android.content.ContentValues")
 Environment = jclass("android.os.Environment")
@@ -29,6 +31,7 @@ Intent = jclass("android.content.Intent")
 MediaStore = jclass("android.provider.MediaStore")
 OpenableColumns = jclass("android.provider.OpenableColumns")
 Uri = jclass("android.net.Uri")
+SERVER_PORT = None
 
 
 class OnHold(toga.App):
@@ -37,19 +40,24 @@ class OnHold(toga.App):
         os.makedirs(home, exist_ok=True)
         oh.set_home(home)
         ohapp.ANDROID = True
+        ohapp.UPDATED = ohapp.updated_note()
+        ohapp.INSTALL_UPDATE = lambda path: update.install(self._impl.native, path)
         webbrowser.open = self.open_external  # sign-in pages open in the phone's browser
 
-        srv = None
-        for port in range(8770, 8790):
-            try:
-                srv = ohapp.Server(("127.0.0.1", port), ohapp.Handler)
-                break
-            except OSError:
-                continue
-        if srv is None:
-            raise RuntimeError("No free port for the OnHold server")
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        self.base = f"http://127.0.0.1:{port}"
+        # Android recreates the app (e.g. on rotation) in the same process: reuse the server.
+        global SERVER_PORT
+        if SERVER_PORT is None:
+            for port in range(8770, 8790):
+                try:
+                    srv = ohapp.Server(("127.0.0.1", port), ohapp.Handler)
+                    break
+                except OSError:
+                    continue
+            else:
+                raise RuntimeError("No free port for the OnHold server")
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            SERVER_PORT = port
+        self.base = f"http://127.0.0.1:{SERVER_PORT}"
         print(f"OnHold server running at {self.base}")
 
         self.web = toga.WebView(url=self.base + "/", on_navigation_starting=self.navigate,

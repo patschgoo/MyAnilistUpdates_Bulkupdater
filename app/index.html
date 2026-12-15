@@ -37,6 +37,10 @@ a { color: inherit; }
 .rail { padding: 26px 18px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 22px; letter-spacing: -0.01em; }
 .mark { display: flex; gap: 4px; }
+.upd { margin-left: auto; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 0; background: #DCE2EB; color: var(--slate); cursor: pointer; letter-spacing: 0; }
+.upd:hover { background: #CFD6E2; }
+.upd.new { background: var(--hold); color: #2B1A00; }
+.upd:disabled { opacity: .6; cursor: default; }
 .mark i { width: 7px; height: 24px; background: var(--hold); border-radius: 2px; display: block; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: step; }
 .steps button { width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; cursor: pointer; color: var(--slate); font-weight: 500; }
@@ -185,6 +189,7 @@ table.sum td.n.k { color: var(--keep); }
   .steps { flex-direction: row; overflow-x: auto; width: 100%; min-width: 0; }
   .steps button { white-space: nowrap; padding: 8px 10px; }
   .rail-foot { display: none; }
+  .brand { width: 100%; }
   main { padding: 20px 16px 120px; }
   .choose, .sites { grid-template-columns: minmax(0, 1fr); }
   .toolbar .seg button { padding: 6px 10px; }
@@ -203,7 +208,7 @@ table.sum td.n.k { color: var(--keep); }
 <body>
 <div class="app">
   <nav class="rail" aria-label="Steps">
-    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>OnHold</div>
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>OnHold<button class="upd" id="upd" type="button" onclick="update()">Update</button></div>
     <ol class="steps" id="steps"></ol>
     <div class="rail-foot" id="railfoot"></div>
   </nav>
@@ -269,6 +274,7 @@ async function poll() {
   else if (name === "apply") { toast("Put on hold"); view = "review"; }
   else if (name === "undo") { toast("Moved back"); }
   else if (name === "login") { toast("Signed in"); }
+  else if (name === "update") { toast(S.android ? "Installing the update. OnHold closes and restarts." : "Updated. OnHold opens again in a new tab; you can close this one."); }
   render();
 }
 function showPrompt(p) {
@@ -302,7 +308,7 @@ function render() {
   $("#steps").innerHTML = VIEWS.map(([k, label]) =>
     `<li><button ${k === view ? 'aria-current="page"' : ""} onclick="go('${k}')">${label}</button></li>`).join("");
   $("#railfoot").innerHTML = (S.demo ? `<div class="demo-flag">Demo mode with sample data. Nothing is changed on any site.</div>` : "") +
-    (S.android ? `Runs on your phone. Your logins stay in this app.` : `Runs on your PC. Your logins stay in this folder.`);
+    `<div>Version ${esc(S.version)}</div>` + (S.android ? `Runs on your phone. Your logins stay in this app.` : `Runs on your PC. Your logins stay in this folder.`);
   const m = $("#main");
   m.innerHTML = { connect: vConnect, choose: vChoose, review: vReview, undo: vUndo }[view]();
   ({ connect: wireConnect, choose: wireChoose, review: wireReview, undo: () => {} })[view]();
@@ -502,7 +508,30 @@ function vUndo() {
 
 const params = new URLSearchParams(location.search);
 if (params.get("view")) view = params.get("view");
-refresh().then(() => { if (!S.rows && !params.get("view")) { const c = S.config; const any = ["anilist", "myanimelist", "kitsu", "mangaupdates"].some(k => c[k]?.enabled); if (!any) go("connect"); } });
+/* ---------- updates ---------- */
+let UPD = null;
+async function checkUpdate(quiet) {
+  const r = await fetch("/api/update");
+  UPD = await r.json();
+  const b = $("#upd");
+  if (!r.ok) { if (!quiet) toast(UPD.error, true); return; }
+  if (UPD.newer && S.version !== "dev") { b.textContent = `Update to ${UPD.latest}`; b.classList.add("new"); }
+}
+async function update() {
+  const b = $("#upd");
+  b.disabled = true;
+  try {
+    await checkUpdate(false);
+    if (!UPD || UPD.error) return;
+    if (!UPD.newer) return toast(`You have the latest version (${S.version}).`);
+    if (!UPD.can_install) { window.open(UPD.page, "_blank"); return toast("Download the new version from the release page."); }
+    await runJob("/api/update");
+  } finally { b.disabled = false; }
+}
+
+refresh().then(() => {
+  if (S.updated) toast(`Updated to ${S.updated}`);
+  checkUpdate(true); if (!S.rows && !params.get("view")) { const c = S.config; const any = ["anilist", "myanimelist", "kitsu", "mangaupdates"].some(k => c[k]?.enabled); if (!any) go("connect"); } });
 </script>
 </body>
 </html>

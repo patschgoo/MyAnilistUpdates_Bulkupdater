@@ -18,11 +18,13 @@ import random
 import shutil
 import socket
 import socketserver
+import subprocess
 import sys
 import threading
 import time
 import types
 import urllib.parse
+import urllib.request
 import webbrowser
 from datetime import datetime
 
@@ -203,6 +205,117 @@ def do_login():
     print("\nSign-in finished.")
 
 
+# --------------------------------------------------------------------------- #
+# updates: the release workflow stamps VERSION; the app checks GitHub's latest release
+# --------------------------------------------------------------------------- #
+VERSION = "dev"
+REPO = "patschgoo/MyAnilistUpdates_Bulkupdater"
+RELEASES_PAGE = f"https://github.com/{REPO}/releases/latest"
+INSTALL_UPDATE = None  # the Android app sets this to its own installer
+UPDATE_INFO = {}
+
+
+def version_tuple(v):
+    try:
+        return tuple(int(x) for x in v.lstrip("v").split("."))
+    except ValueError:
+        return (0,)
+
+
+def update_asset():
+    """Which release file updates this copy of OnHold, or None if it can't update itself."""
+    if ANDROID:
+        return "OnHold.apk"
+    if getattr(sys, "frozen", False) and sys.platform == "win32":
+        return "OnHold-demo.exe" if "demo" in os.path.basename(sys.executable).lower() else "OnHold.exe"
+    return None
+
+
+def check_update():
+    req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest",
+                                 headers={"User-Agent": oh.UA, "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        rel = json.load(r)
+    tag = rel.get("tag_name", "")
+    want = update_asset()
+    asset = next((a for a in rel.get("assets", []) if a["name"] == want), None)
+    newer = VERSION == "dev" or version_tuple(tag) > version_tuple(VERSION)
+    UPDATE_INFO.clear()
+    UPDATE_INFO.update({"current": VERSION, "latest": tag, "newer": newer, "page": rel.get("html_url") or RELEASES_PAGE,
+                        "can_install": bool(asset), "url": asset and asset["browser_download_url"],
+                        "size": asset and asset["size"]})
+    return dict(UPDATE_INFO)
+
+
+def do_update():
+    info = check_update()
+    if not info["newer"]:
+        print(f"You already have the latest version ({VERSION}).")
+        return
+    if not info["can_install"]:
+        raise oh.ApiError("This copy can't update itself. Download the new version from the releases page.")
+    name = update_asset()
+    path = os.path.join(oh.HERE, name + ".download")
+    print(f"Downloading {name} {info['latest']}...")
+    req = urllib.request.Request(info["url"], headers={"User-Agent": oh.UA})
+    with urllib.request.urlopen(req, timeout=60) as r, open(path, "wb") as f:
+        total, done, step = info["size"] or 0, 0, 0
+        while True:
+            chunk = r.read(1 << 16)
+            if not chunk:
+                break
+            f.write(chunk)
+            done += len(chunk)
+            if total and done * 10 // total > step:
+                step = done * 10 // total
+                print(f"  {step * 10}%")
+    if info["size"] and os.path.getsize(path) != info["size"]:
+        os.remove(path)
+        raise oh.ApiError("The download was incomplete. Try again.")
+    oh.save_json(os.path.join(oh.HERE, "update_pending.json"), {"version": info["latest"]})
+    print("Installing...")
+    if INSTALL_UPDATE:
+        INSTALL_UPDATE(path)
+    else:
+        swap_exe(path)
+
+
+def swap_exe(path):
+    """Windows: a running .exe can be renamed but not overwritten, so move it aside and restart."""
+    exe = sys.executable
+    old = exe + ".old"
+    if os.path.exists(old):
+        os.remove(old)
+    os.replace(exe, old)
+    os.replace(path, exe)
+    print("Updated. OnHold restarts in a new window; you can close this one.")
+    # A fresh, independent OnHold: PyInstaller would otherwise reuse this run's unpack folder,
+    # and its job object would close the new process together with this one.
+    env = {**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
+    flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
+    try:
+        subprocess.Popen([exe] + sys.argv[1:], env=env,
+                         creationflags=flags | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0))
+    except OSError:
+        subprocess.Popen([exe] + sys.argv[1:], env=env, creationflags=flags)
+    threading.Timer(1.5, lambda: os._exit(0)).start()
+
+
+def updated_note():
+    """'Updated to vX' once, the first time the new version runs."""
+    p = os.path.join(oh.HERE, "update_pending.json")
+    pending = oh.load_json(p, None)
+    if not pending:
+        return None
+    os.remove(p)
+    if getattr(sys, "frozen", False) and os.path.exists(sys.executable + ".old"):
+        try:
+            os.remove(sys.executable + ".old")
+        except OSError:
+            pass
+    return pending["version"] if pending.get("version") == VERSION else None
+
+
 def toggle(group_ids):
     """Flip a whole row (one work on all its sites) between 'stays active' and 'on hold'."""
     entries = STATE["entries"]
@@ -273,7 +386,7 @@ def state():
         "per_site": per_site, "unmatched": STATE.get("unmatched", []), "suggest": STATE.get("suggest", {}),
         "applied": STATE["applied"], "files": list_files(),
         "undo": {"time": undo["time"], "count": len(undo["entries"])} if undo and undo.get("entries") else None,
-        "job": job_view(), "demo": DEMO, "android": ANDROID,
+        "job": job_view(), "demo": DEMO, "android": ANDROID, "version": VERSION, "updated": UPDATED,
     }
 
 
@@ -328,6 +441,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._send(200, state())
         if path == "/api/job":
             return self._send(200, job_view())
+        if path == "/api/update":
+            try:
+                return self._send(200, check_update())
+            except Exception as e:
+                return self._send(502, {"error": f"Couldn't check for updates: {e}", "page": RELEASES_PAGE})
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -335,7 +453,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         body = json.loads(self.rfile.read(n) or b"{}") if n else {}
         jobs = {"/api/scan": ("scan", do_scan), "/api/apply": ("apply", do_apply),
-                "/api/undo": ("undo", do_undo), "/api/login": ("login", do_login)}
+                "/api/undo": ("undo", do_undo), "/api/login": ("login", do_login),
+                "/api/update": ("update", do_update)}
         if path in jobs:
             if path == "/api/apply" and STATE["entries"] is None:
                 return self._send(400, {"error": "Load your lists first."})
@@ -373,6 +492,7 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 # --------------------------------------------------------------------------- #
 DEMO = False
 ANDROID = False  # set by the Android app (android/onhold_android)
+UPDATED = None  # version just updated to, shown once
 DEMO_AL = {
     "ANIME": [("Sousou no Frieren", "Frieren: Beyond Journey's End", "葬送のフリーレン", 52991, 154587),
               ("ONE PIECE", "ONE PIECE", "ワンピース", 21, 21),
@@ -495,6 +615,8 @@ def main():
         a.demo = True  # OnHold-demo.exe
     if a.demo:
         setup_demo()
+    global UPDATED
+    UPDATED = updated_note()
     host = "0.0.0.0" if a.lan else "127.0.0.1"
     for port in range(a.port, a.port + 20):
         try:
