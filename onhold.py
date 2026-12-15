@@ -42,9 +42,14 @@ import webbrowser
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):
+    # OnHold.exe (PyInstaller): your files live next to the .exe, bundled files in the unpack folder
+    HERE = os.path.dirname(os.path.abspath(sys.executable))
+    BUNDLE = getattr(sys, "_MEIPASS", HERE)
+else:
+    HERE = BUNDLE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, "config.json")
-CONFIG_EXAMPLE = os.path.join(HERE, "config.example.json")
+CONFIG_EXAMPLE = os.path.join(BUNDLE, "config.example.json")
 TOKENS = os.path.join(HERE, "tokens.json")
 KEEP = os.path.join(HERE, "keep.txt")
 CURRENT = os.path.join(HERE, "current.txt")
