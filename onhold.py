@@ -48,14 +48,23 @@ if getattr(sys, "frozen", False):
     BUNDLE = getattr(sys, "_MEIPASS", HERE)
 else:
     HERE = BUNDLE = os.path.dirname(os.path.abspath(__file__))
-CONFIG = os.path.join(HERE, "config.json")
 CONFIG_EXAMPLE = os.path.join(BUNDLE, "config.example.json")
-TOKENS = os.path.join(HERE, "tokens.json")
-KEEP = os.path.join(HERE, "keep.txt")
-CURRENT = os.path.join(HERE, "current.txt")
-BACKUPS = os.path.join(HERE, "backups")
-UNDO = os.path.join(BACKUPS, "last_moved.json")
-TITLE_CACHE = os.path.join(BACKUPS, "title_cache.json")
+
+
+def set_home(path):
+    """Where your files (config, tokens, keep list, backups, import files) are kept."""
+    global HERE, CONFIG, TOKENS, KEEP, CURRENT, BACKUPS, UNDO, TITLE_CACHE
+    HERE = path
+    CONFIG = os.path.join(HERE, "config.json")
+    TOKENS = os.path.join(HERE, "tokens.json")
+    KEEP = os.path.join(HERE, "keep.txt")
+    CURRENT = os.path.join(HERE, "current.txt")
+    BACKUPS = os.path.join(HERE, "backups")
+    UNDO = os.path.join(BACKUPS, "last_moved.json")
+    TITLE_CACHE = os.path.join(BACKUPS, "title_cache.json")
+
+
+set_home(HERE)
 UA = "onhold-script/2.0 (personal list cleanup)"
 
 SITE_NAMES = {"anilist": "AniList", "mal": "MyAnimeList", "kitsu": "Kitsu", "mu": "MangaUpdates"}

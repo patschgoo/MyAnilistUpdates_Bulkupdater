@@ -3,6 +3,7 @@ OnHold moves everything you're currently Reading/Watching to On Hold on AniList,
 ### Download
 
 - **Windows: `OnHold.exe`** below. Nothing to install. Put it in its own folder (for example `Documents\OnHold`) and double-click it. Your settings, keep list, backups and import files are saved in that folder.
+- **Android: `OnHold.apk`** below. Open it on your phone, allow installing from your browser when Android asks, and tap Install (Android 10+).
 - **Try it first:** `OnHold-demo.exe` runs the same app with made-up data and changes nothing.
 - **macOS / Linux, or if you have Python:** `onhold.zip`, then run `python3 onhold_app.py` (Windows: `OnHold.bat`). Needs Python 3.9+.
 

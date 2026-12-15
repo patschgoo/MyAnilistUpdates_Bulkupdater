@@ -74,6 +74,7 @@ h2 { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
 .btn.hold { background: var(--hold); color: #2B1A00; box-shadow: none; font-size: 16px; padding: 13px 24px; }
 .btn.hold:hover { background: #D88E1F; }
 .btn:disabled { opacity: .5; cursor: default; }
+a.btn { display: inline-block; text-decoration: none; color: inherit; }
 .seg { display: inline-flex; align-self: flex-start; background: #DCE2EB; border-radius: 8px; padding: 3px; }
 .seg button { border: 0; background: none; padding: 6px 13px; border-radius: 6px; cursor: pointer; color: var(--slate); font-weight: 500; font-size: 14px; }
 .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(23,32,49,.12); }
@@ -301,7 +302,7 @@ function render() {
   $("#steps").innerHTML = VIEWS.map(([k, label]) =>
     `<li><button ${k === view ? 'aria-current="page"' : ""} onclick="go('${k}')">${label}</button></li>`).join("");
   $("#railfoot").innerHTML = (S.demo ? `<div class="demo-flag">Demo mode with sample data. Nothing is changed on any site.</div>` : "") +
-    `Runs on your PC. Your logins stay in this folder.`;
+    (S.android ? `Runs on your phone. Your logins stay in this app.` : `Runs on your PC. Your logins stay in this folder.`);
   const m = $("#main");
   m.innerHTML = { connect: vConnect, choose: vChoose, review: vReview, undo: vUndo }[view]();
   ({ connect: wireConnect, choose: wireChoose, review: wireReview, undo: () => {} })[view]();
@@ -357,7 +358,9 @@ function vConnect() {
       const mode = sc.mode || "export";
       return seg("mode", mode, [["export", "Export file"], ["api", "API client"]]) +
         (mode === "export"
-          ? `<p class="note">Export your anime and manga list at myanimelist.net/panel.php?go=export and put both files in the OnHold folder. You'll upload the result on MAL's import page. No API client needed.</p>`
+          ? (S.android
+            ? `<p class="note">Export your anime and manga list at <a href="https://myanimelist.net/panel.php?go=export">myanimelist.net/panel.php?go=export</a>, then choose both files here. You'll upload the result on MAL's import page. No API client needed.</p><p><a class="btn" href="/android/pick-export">Choose export files</a></p>`
+            : `<p class="note">Export your anime and manga list at myanimelist.net/panel.php?go=export and put both files in the OnHold folder. You'll upload the result on MAL's import page. No API client needed.</p>`)
           : f("client_id", "Client ID", sc.client_id, "From myanimelist.net/apiconfig, redirect URL <b>http://localhost:8765/callback</b>.") + f("client_secret", "Client secret (if MAL shows one)", sc.client_secret));
     })}
     ${panel("kitsu", sc => f("email", "Email", sc.email) + f("password", "Password", sc.password, "Leave empty to be asked when needed.", "password"))}
@@ -455,7 +458,7 @@ function vReview() {
       <p class="note">Sites connected directly are already updated.${imports.length ? " For the files below, upload each one on the site's import page to finish." : ""}</p>
       ${imports.length ? `<div class="files">${imports.map(f => `<div class="file"><span class="chip ${f.site === "AniList" ? "anilist" : "mal"}" style="justify-self:start;width:max-content">${f.site === "AniList" ? "AL" : "MAL"}</span>
         <b>${esc(f.name)}</b><span class="note">${f.site} ${f.kind} list</span>
-        <div class="links"><a href="/files/${encodeURIComponent(f.name)}">Download</a><a href="${f.import_page}" target="_blank" rel="noopener">Open import page</a></div></div>`).join("")}</div>` : ""}
+        <div class="links"><a href="/files/${encodeURIComponent(f.name)}">${S.android ? "Save to Downloads" : "Download"}</a><a href="${f.import_page}" target="_blank" rel="noopener">Open import page</a></div></div>`).join("")}</div>` : ""}
     </section>`;
   }
   const how = (m, k) => m === "direct" ? "Changed directly" : `Import file you upload on ${nice(k)}`;
@@ -494,7 +497,7 @@ function vUndo() {
       <div class="row-actions"><button class="btn primary" onclick="runJob('/api/undo')">Move them back</button></div></section>`
       : `<div class="empty"><h2>Nothing to undo</h2><p>After you put series on hold, you can move them back here.</p></div>`) +
     (undoFiles.length ? `<h2 style="margin-top:26px">Undo files</h2><div class="files">${undoFiles.map(f => `<div class="file"><b>${esc(f.name)}</b><span class="note">${f.site} ${f.kind} list, ${f.time}</span>
-      <div class="links"><a href="/files/${encodeURIComponent(f.name)}">Download</a><a href="${f.import_page}" target="_blank" rel="noopener">Open import page</a></div></div>`).join("")}</div>` : "");
+      <div class="links"><a href="/files/${encodeURIComponent(f.name)}">${S.android ? "Save to Downloads" : "Download"}</a><a href="${f.import_page}" target="_blank" rel="noopener">Open import page</a></div></div>`).join("")}</div>` : "");
 }
 
 const params = new URLSearchParams(location.search);

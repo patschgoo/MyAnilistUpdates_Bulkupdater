@@ -1,0 +1,33 @@
+# Android build of OnHold (BeeWare Briefcase). The Windows exe uses OnHold.spec.
+# Build: pip install briefcase && briefcase create android && briefcase package android -p apk
+[tool.briefcase]
+project_name = "OnHold"
+bundle = "io.github.patschgoo"
+version = "1.0.2"
+url = "https://github.com/patschgoo/MyAnilistUpdates_Bulkupdater"
+author = "patschgoo"
+author_email = "noreply@github.com"
+
+[tool.briefcase.app.onhold_android]
+formal_name = "OnHold"
+description = "Put everything you're reading or watching on hold, except what you keep."
+sources = [
+    "android/onhold_android",
+    "onhold.py",
+    "onhold_app.py",
+    "app",
+    "config.example.json",
+]
+requires = []
+
+[tool.briefcase.app.onhold_android.android]
+requires = ["toga-android~=0.6.0"]
+min_os_version = "29"  # Android 10+, needed to save files to Downloads
+base_theme = "Theme.Material3.DayNight"
+build_gradle_dependencies = [
+    "com.google.android.material:material:1.13.0",
+    "androidx.webkit:webkit:1.15.0",
+]
+build_gradle_extra_content = """
+chaquopy.defaultConfig.staticProxy("toga_android.widgets.internal.webview")
+"""
