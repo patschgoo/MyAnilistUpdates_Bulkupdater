@@ -161,25 +161,30 @@ def site_method(key, site):
     return "direct"
 
 
-def redecide(lookups=False):
-    entries, sites = STATE["entries"], STATE["sites"]
-    if entries is None:
-        return
+def match_keep(entries, sites, lookups=False):
+    """Mark which entries stay active; returns the keep-list lines that match nothing, with suggestions."""
     keep = oh.Keep()
     oh.decide(entries, keep, sites, lookup_limit=300 if lookups else 0)
-    STATE["unmatched"] = keep.unmatched()
+    unmatched = keep.unmatched()
     all_titles = list({t for e in entries for t in e["titles"]})
     import difflib
-    STATE["suggest"] = {raw: difflib.get_close_matches(oh.TAG_RE.sub(r"\1", raw), all_titles, n=2, cutoff=0.6)
-                        for raw in STATE["unmatched"]}
+    suggest = {raw: difflib.get_close_matches(oh.TAG_RE.sub(r"\1", raw), all_titles, n=2, cutoff=0.6)
+               for raw in unmatched}
+    return {"unmatched": unmatched, "suggest": suggest}
+
+
+def redecide(lookups=False):
+    if STATE["entries"] is not None:
+        STATE.update(match_keep(STATE["entries"], STATE["sites"], lookups))
 
 
 def do_scan():
     cfg = get_config()
     sites = oh.build_sites(cfg, None)
     entries = oh.fetch_all(sites, types_from(cfg))
-    STATE.update(entries=entries, sites=sites, applied=None)
-    redecide(lookups=True)
+    matched = match_keep(entries, sites, lookups=True)  # before the app can see the new rows
+    with LOCK:
+        STATE.update(entries=entries, sites=sites, applied=None, **matched)
     print(f"\nLoaded {len(entries)} entries.")
 
 
@@ -460,6 +465,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._send(400, {"error": "Load your lists first."})
             ok = start_job(*jobs[path])
             return self._send(200 if ok else 409, job_view())
+        if path == "/api/diag":  # test hook: the Android smoke test reads page measurements from the log
+            print("DIAG", json.dumps(body), flush=True)
+            return self._send(200, {"ok": True})
         if path == "/api/answer":
             JOB.answers.put(body.get("value"))
             return self._send(200, {"ok": True})

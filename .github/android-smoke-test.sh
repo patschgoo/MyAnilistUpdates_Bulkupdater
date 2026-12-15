@@ -18,6 +18,15 @@ grep -E "python|OnHold|Traceback|Error" smoke/logcat.txt | tail -60
 if [ $ok -ne 0 ]; then echo "OnHold did not start"; exit 1; fi
 python3 -c "import json; d=json.load(open('smoke/state.json')); assert d['android'] is True, d; print('android app OK')"
 
+# Layout, dark mode and Back (restarts the app a few times, then leaves it running again)
+python3 .github/android-ui-test.py || exit 1
+adb shell am start -n io.github.patschgoo.onhold_android/org.beeware.android.MainActivity
+for i in $(seq 1 30); do
+  sleep 2
+  adb forward tcp:8770 tcp:8770 >/dev/null
+  curl -sf http://127.0.0.1:8770/api/state -o /dev/null && break
+done
+
 # Update button: a PR build is version "dev", so it downloads the latest release's APK
 # and hands it to Android's PackageInstaller. Installed by adb, so Android asks once:
 # check that its confirm screen shows up and nothing crashed.

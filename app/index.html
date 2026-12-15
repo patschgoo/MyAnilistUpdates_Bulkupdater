@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>OnHold</title>
 <style>
 @font-face { font-family: "Fira Sans"; src: url(/fonts/FiraSans-Regular.ttf); font-weight: 400; }
@@ -22,12 +23,28 @@
   --hold-ink: #9A5B00;
   --hold-soft: #FBECD3;
   --al: #2F9BD8; --mal: #2E51A2; --kitsu: #E5533D; --mu: #7158C9;
+  --soft: #DCE2EB; --soft-hover: #CFD6E2; --field: #FAFBFD; --row: #E7EBF1; --head: #F6F8FB;
+  --off: #C5CEDB; --dash: #B9C3D3; --edge: #AEB8C8; --on-ink: #FFFFFF; --ink-hover: #2A3650;
+  --glass: rgba(255,255,255,.94); --toast: #172031; --console: #172031;
   --stripes: repeating-linear-gradient(-45deg, var(--hold) 0 10px, #EDB45C 10px 20px);
   font-family: "Fira Sans", "Segoe UI", "Yu Gothic UI", "Meiryo", "IPAGothic", sans-serif;
   color: var(--ink);
+  color-scheme: light;
+}
+/* follows the phone's or PC's dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --mist: #12161F; --card: #1A202B; --ink: #E6EBF3; --slate: #9AA6BB; --line: #2C3442;
+    --keep: #2BB3A0; --keep-soft: #173A36; --hold-ink: #F0B45A; --hold-soft: #3A2C14;
+    --soft: #242C3A; --soft-hover: #2C3546; --field: #141A24; --row: #232A37; --head: #161C26;
+    --off: #3A4456; --dash: #3A4456; --edge: #4A5568; --on-ink: #12161F; --ink-hover: #C9D2E0;
+    --glass: rgba(26,32,43,.94); --toast: #2A3650; --console: #0B0F16;
+  }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--mist); font-size: 15px; line-height: 1.45; accent-color: var(--keep); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--mist); font-size: 15px; line-height: 1.45; accent-color: var(--keep); touch-action: manipulation; }
 button, input, select { font: inherit; color: inherit; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid #5B8DEF; outline-offset: 2px; }
@@ -37,17 +54,17 @@ a { color: inherit; }
 .rail { padding: 26px 18px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 22px; letter-spacing: -0.01em; }
 .mark { display: flex; gap: 4px; }
-.upd { margin-left: auto; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 0; background: #DCE2EB; color: var(--slate); cursor: pointer; letter-spacing: 0; }
-.upd:hover { background: #CFD6E2; }
+.upd { margin-left: auto; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 0; background: var(--soft); color: var(--slate); cursor: pointer; letter-spacing: 0; }
+.upd:hover { background: var(--soft-hover); }
 .upd.new { background: var(--hold); color: #2B1A00; }
 .upd:disabled { opacity: .6; cursor: default; }
 .mark i { width: 7px; height: 24px; background: var(--hold); border-radius: 2px; display: block; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: step; }
 .steps button { width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; cursor: pointer; color: var(--slate); font-weight: 500; }
 .steps button::before { counter-increment: step; content: counter(step); width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 600; flex: none; }
-.steps button:hover { background: #DCE2EB; }
+.steps button:hover { background: var(--soft); }
 .steps button[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-.steps button[aria-current="page"]::before { background: var(--ink); border-color: var(--ink); color: #fff; }
+.steps button[aria-current="page"]::before { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 .rail-foot { margin-top: auto; font-size: 13px; color: var(--slate); }
 .demo-flag { background: var(--hold-soft); color: var(--hold-ink); border-radius: 6px; padding: 8px 10px; font-weight: 500; margin-bottom: 10px; }
 
@@ -72,23 +89,23 @@ h2 { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
 
 /* ---------- controls ---------- */
 .btn { border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
-.btn:hover { box-shadow: inset 0 0 0 1.5px #AEB8C8; }
-.btn.primary { background: var(--ink); color: #fff; box-shadow: none; }
-.btn.primary:hover { background: #2A3650; }
+.btn:hover { box-shadow: inset 0 0 0 1.5px var(--edge); }
+.btn.primary { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.btn.primary:hover { background: var(--ink-hover); }
 .btn.hold { background: var(--hold); color: #2B1A00; box-shadow: none; font-size: 16px; padding: 13px 24px; }
 .btn.hold:hover { background: #D88E1F; }
 .btn:disabled { opacity: .5; cursor: default; }
 a.btn { display: inline-block; text-decoration: none; color: inherit; }
-.seg { display: inline-flex; align-self: flex-start; background: #DCE2EB; border-radius: 8px; padding: 3px; }
+.seg { display: inline-flex; align-self: flex-start; background: var(--soft); border-radius: 8px; padding: 3px; }
 .seg button { border: 0; background: none; padding: 6px 13px; border-radius: 6px; cursor: pointer; color: var(--slate); font-weight: 500; font-size: 14px; }
 .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(23,32,49,.12); }
 .field { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 500; }
-.field input { border: 1.5px solid var(--line); border-radius: 7px; padding: 9px 11px; font-weight: 400; background: #FAFBFD; }
-.field input:focus { border-color: #8FA2C1; outline: none; background: #fff; }
+.field input { border: 1.5px solid var(--line); border-radius: 7px; padding: 9px 11px; font-weight: 400; background: var(--field); }
+.field input:focus { border-color: #8FA2C1; outline: none; background: var(--card); }
 .field small { color: var(--slate); font-weight: 400; }
 .switch { position: relative; width: 44px; height: 26px; flex: none; }
 .switch input { opacity: 0; position: absolute; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
-.switch span { position: absolute; inset: 0; border-radius: 13px; background: #C5CEDB; transition: background .15s; }
+.switch span { position: absolute; inset: 0; border-radius: 13px; background: var(--off); transition: background .15s; }
 .switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
 .switch input:checked + span { background: var(--keep); }
 .switch input:checked + span::after { transform: translateX(18px); }
@@ -116,7 +133,7 @@ a.btn { display: inline-block; text-decoration: none; color: inherit; }
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
 .search { flex: 1; min-width: 180px; border: 1.5px solid var(--line); border-radius: 8px; padding: 9px 12px; background: var(--card); }
 .list { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.item { display: grid; grid-template-columns: 5px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 11px 16px 11px 0; border-top: 1px solid #E7EBF1; }
+.item { display: grid; grid-template-columns: 5px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 11px 16px 11px 0; border-top: 1px solid var(--row); }
 .item:first-child { border-top: 0; }
 .item .edge { align-self: stretch; background: var(--stripes); }
 .item.keep .edge { background: var(--keep); }
@@ -130,7 +147,7 @@ a.btn { display: inline-block; text-decoration: none; color: inherit; }
 .count { color: var(--slate); font-size: 14px; margin: 0 0 10px; }
 .keepbox { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; position: sticky; top: 20px; }
 .keepbox ul { list-style: none; margin: 0 0 14px; padding: 0; max-height: 52vh; overflow: auto; }
-.keepbox li { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-top: 1px solid #E7EBF1; font-size: 14px; }
+.keepbox li { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--row); font-size: 14px; }
 .keepbox li:first-child { border-top: 0; }
 .keepbox li span { flex: 1; overflow-wrap: anywhere; }
 .keepbox li.miss span::after { content: "No match"; display: inline-block; margin-left: 8px; font-size: 11.5px; font-weight: 600; color: var(--hold-ink); background: var(--hold-soft); border-radius: 4px; padding: 0 6px; }
@@ -141,13 +158,13 @@ a.btn { display: inline-block; text-decoration: none; color: inherit; }
 .keepbox form { display: flex; gap: 8px; }
 .keepbox form input { flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 7px; padding: 8px 10px; }
 
-.empty { background: var(--card); border: 1.5px dashed #B9C3D3; border-radius: 12px; padding: 56px 32px; text-align: center; }
+.empty { background: var(--card); border: 1.5px dashed var(--dash); border-radius: 12px; padding: 56px 32px; text-align: center; }
 .empty p { color: var(--slate); max-width: 46ch; margin: 8px auto 22px; }
 
 /* ---------- review ---------- */
 table.sum { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 22px; }
-table.sum th { text-align: left; font-size: 13px; font-weight: 500; color: var(--slate); padding: 11px 16px; border-bottom: 1px solid var(--line); background: #F6F8FB; }
-table.sum td { padding: 13px 16px; border-top: 1px solid #E7EBF1; }
+table.sum th { text-align: left; font-size: 13px; font-weight: 500; color: var(--slate); padding: 11px 16px; border-bottom: 1px solid var(--line); background: var(--head); }
+table.sum td { padding: 13px 16px; border-top: 1px solid var(--row); }
 table.sum td.n { font-variant-numeric: tabular-nums; font-weight: 600; }
 table.sum td.n.h { color: var(--hold-ink); }
 table.sum td.n.k { color: var(--keep); }
@@ -158,7 +175,7 @@ table.sum td.n.k { color: var(--keep); }
 .holdgrid { columns: 2 280px; column-gap: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 20px; margin-bottom: 90px; }
 .holdgrid div { break-inside: avoid; display: flex; gap: 8px; align-items: center; padding: 5px 0; font-size: 14px; }
 .holdgrid div span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.actionbar { position: fixed; left: 236px; right: 0; bottom: 0; background: rgba(255,255,255,.94); backdrop-filter: blur(6px); border-top: 1px solid var(--line); padding: 14px 40px; display: flex; align-items: center; gap: 18px; z-index: 5; }
+.actionbar { position: fixed; left: 236px; right: 0; bottom: 0; background: var(--glass); backdrop-filter: blur(6px); border-top: 1px solid var(--line); padding: 14px 40px; display: flex; align-items: center; gap: 18px; z-index: 5; }
 .actionbar p { margin: 0; color: var(--slate); font-size: 14px; flex: 1; }
 .done { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 22px; }
 .done h2 { font-size: 22px; }
@@ -168,7 +185,7 @@ table.sum td.n.k { color: var(--keep); }
 .file .links { display: flex; gap: 14px; font-size: 14px; font-weight: 500; }
 
 /* ---------- activity + dialogs ---------- */
-.activity { position: fixed; right: 22px; bottom: 22px; width: 420px; max-width: calc(100vw - 44px); background: var(--ink); color: #E6EBF3; border-radius: 12px; z-index: 20; box-shadow: 0 10px 30px rgba(23,32,49,.25); overflow: hidden; }
+.activity { position: fixed; right: 22px; bottom: 22px; width: 420px; max-width: calc(100vw - 44px); background: var(--console); color: #E6EBF3; border-radius: 12px; z-index: 20; box-shadow: 0 10px 30px rgba(23,32,49,.25); overflow: hidden; }
 .activity header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-weight: 600; }
 .activity header .x { color: #9AA6BB; }
 .activity header .x:hover { background: #2A3650; color: #fff; }
@@ -180,28 +197,90 @@ table.sum td.n.k { color: var(--keep); }
 .dialog h2 { font-size: 20px; }
 .dialog p { color: var(--slate); margin: 0 0 16px; }
 .dialog .row-actions { justify-content: flex-end; margin-top: 18px; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); top: 18px; background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; z-index: 40; font-weight: 500; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); top: 18px; background: var(--toast); color: #fff; padding: 10px 18px; border-radius: 8px; z-index: 40; font-weight: 500; }
 .toast.bad { background: #A2361F; }
+
+/* ---------- phone-only parts (hidden on wide screens) ---------- */
+.tabs, .fbtn, .item .meta.m, .kb-n, .kb-miss, .kb-chev, .sumcards { display: none; }
+.icon-btn svg { display: none; }
+.kb-head { display: flex; align-items: center; gap: 10px; }
+.kb-head h2 { margin: 0 0 12px; flex: 1; }
+.sumcards { flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.sumcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; }
+.sumcard b { font-weight: 600; }
+.sumcard .nums { font-weight: 600; font-size: 14px; text-align: right; white-space: nowrap; }
+.sumcard .nums .k { color: var(--keep); } .sumcard .nums .h { color: var(--hold-ink); }
+.sumcard .how { grid-column: 2 / 4; font-size: 13px; color: var(--slate); }
+.sheet-wrap { place-items: end stretch; padding: 0; }
+.sheet { background: var(--card); border-radius: 18px 18px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 8px; }
+.sheet h2 { margin: 0 0 4px; }
+.sheet .lb { font-size: 13px; font-weight: 500; color: var(--slate); }
+.sheet .row-actions { margin-top: 8px; justify-content: flex-end; }
 
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .rail { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 14px 16px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .steps { flex-direction: row; overflow-x: auto; width: 100%; min-width: 0; }
-  .steps button { white-space: nowrap; padding: 8px 10px; }
+  .steps { display: none; }
   .rail-foot { display: none; }
   .brand { width: 100%; }
-  main { padding: 20px 16px 120px; }
+  main { padding: 20px 16px calc(150px + env(safe-area-inset-bottom)); }
   .choose, .sites { grid-template-columns: minmax(0, 1fr); }
-  .toolbar .seg button { padding: 6px 10px; }
-  .search { flex-basis: 100%; }
   h1 { font-size: 26px; }
-  .keepbox { position: static; }
+  .gauge-num b { font-size: 38px; }
+
+  /* steps as a tab bar at the bottom */
+  .tabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--card); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; }
+  .tabs button { flex: 1; max-width: 110px; background: none; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 500; color: var(--slate); padding: 2px 0; min-height: 52px; }
+  .tabs button span { width: 56px; height: 30px; border-radius: 15px; display: grid; place-items: center; }
+  .tabs button[aria-current="page"] { color: var(--ink); font-weight: 600; }
+  .tabs button[aria-current="page"] span { background: var(--soft); }
+  .actionbar { left: 0; padding: 12px 16px; bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .actionbar p { display: none; }
+  .activity { bottom: calc(86px + env(safe-area-inset-bottom)); right: 12px; max-width: calc(100vw - 24px); }
+
+  /* choose: search, filters button and reload in one row */
+  .toolbar { flex-wrap: nowrap; }
+  .toolbar .seg { display: none; }
+  .search { min-width: 0; }
+  .fbtn { display: grid; position: relative; }
+  .fbtn sup { position: absolute; top: -6px; right: -6px; background: var(--hold); color: #2B1A00; font-size: 11px; font-weight: 700; border-radius: 9px; min-width: 18px; height: 18px; display: grid; place-items: center; }
+  .icon-btn { width: 44px; height: 44px; padding: 0; place-items: center; flex: none; }
+  .icon-btn svg { display: block; }
+  .icon-btn .lbl { display: none; }
+  #scan.icon-btn { display: grid; }
   .item .state { width: auto; }
   .item .state em { display: none; }
   .item .meta { display: none; }
-  .gauge-num b { font-size: 38px; }
-  .actionbar { left: 0; padding: 12px 16px; }
-  .actionbar p { display: none; }
+  .item .meta.m { display: flex; flex-wrap: wrap; margin-top: 5px; gap: 5px; }
+  .item .meta.m .chip { min-width: 30px; height: 20px; font-size: 10.5px; }
+  .item .meta.m .kind { font-size: 11.5px; padding: 0 6px; }
+
+  /* keep list: a folded card above the series */
+  .keepbox { position: static; order: -1; padding: 0; }
+  .kb-head { cursor: pointer; padding: 14px 16px; }
+  .kb-head h2 { margin: 0; }
+  .kb-n { display: inline; font-size: 13px; color: var(--slate); }
+  .kb-miss { display: inline; font-size: 11.5px; font-weight: 600; color: var(--hold-ink); background: var(--hold-soft); border-radius: 4px; padding: 1px 6px; }
+  .kb-chev { display: grid; place-items: center; width: 32px; height: 32px; color: var(--slate); transition: transform .15s; }
+  .keepbox.open .kb-chev { transform: rotate(180deg); }
+  .kb-body { display: none; padding: 0 16px 16px; }
+  .keepbox.open .kb-body { display: block; }
+  .keepbox ul { max-height: none; }
+
+  /* review: one card per site instead of the table */
+  table.sum { display: none; }
+  .sumcards { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) { .kb-chev { transition: none; } }
+
+/* bigger touch targets on touch screens */
+@media (pointer: coarse) {
+  .keepbox li { align-items: center; padding: 2px 0; }
+  .keepbox .x { min-width: 44px; min-height: 44px; margin-right: -10px; }
+  .keepbox .sugg button { padding: 10px 0; }
+  .upd { padding: 0 16px; min-height: 36px; font-size: 13px; }
+  .file .links a { padding: 10px 0; }
 }
 </style>
 </head>
@@ -214,6 +293,7 @@ table.sum td.n.k { color: var(--keep); }
   </nav>
   <main id="main"></main>
 </div>
+<nav class="tabs" id="tabs" aria-label="Steps"></nav>
 <div id="layer"></div>
 
 <script>
@@ -223,7 +303,14 @@ const SITES = [
 ];
 const CFGKEY = { anilist: "anilist", mal: "myanimelist", kitsu: "kitsu", mu: "mangaupdates" };
 const VIEWS = [["connect", "Connect sites"], ["choose", "Choose what stays"], ["review", "Review and apply"], ["undo", "Undo"]];
-let S = null, view = "choose", q = "", kindF = "all", stateF = "all", polling = false, logOpen = false;
+const TABS = { connect: ["Sites", '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'],
+  choose: ["Choose", '<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="3"/>'],
+  review: ["Review", '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'],
+  undo: ["Undo", '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'] };
+const icon = (paths, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ICON_FILTER = '<path d="M4 6h16M7 12h10M10 18h4"/>', ICON_RELOAD = '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>';
+let S = null, view = "choose", q = "", kindF = "all", stateF = "all", polling = false, logOpen = false, kbOpen = false;
+const backStack = [];  // views to go back to with Android's Back
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -307,6 +394,8 @@ function renderActivity() {
 function render() {
   $("#steps").innerHTML = VIEWS.map(([k, label]) =>
     `<li><button ${k === view ? 'aria-current="page"' : ""} onclick="go('${k}')">${label}</button></li>`).join("");
+  $("#tabs").innerHTML = VIEWS.map(([k]) =>
+    `<button type="button" ${k === view ? 'aria-current="page"' : ""} onclick="go('${k}')"><span>${icon(TABS[k][1])}</span>${TABS[k][0]}</button>`).join("");
   $("#railfoot").innerHTML = (S.demo ? `<div class="demo-flag">Demo mode with sample data. Nothing is changed on any site.</div>` : "") +
     `<div>Version ${esc(S.version)}</div>` + (S.android ? `Runs on your phone. Your logins stay in this app.` : `Runs on your PC. Your logins stay in this folder.`);
   const m = $("#main");
@@ -314,7 +403,17 @@ function render() {
   ({ connect: wireConnect, choose: wireChoose, review: wireReview, undo: () => {} })[view]();
   renderActivity();
 }
-function go(v) { view = v; render(); window.scrollTo(0, 0); }
+function go(v) {
+  if (v !== view) { const i = backStack.indexOf(v); if (i >= 0) backStack.splice(i); backStack.push(view); }
+  view = v; render(); window.scrollTo(0, 0);
+}
+// Android's Back: close a dialog or sheet, then step back. false = nothing left, close the app.
+function onBack() {
+  const layer = $("#layer");
+  if (layer.innerHTML) { const cancel = $("#pc") || $("#no") || $("#fdone"); cancel ? cancel.click() : (layer.innerHTML = ""); return true; }
+  if (backStack.length) { view = backStack.pop(); render(); window.scrollTo(0, 0); return true; }
+  return false;
+}
 
 function totals() {
   const rows = S.rows || [];
@@ -398,6 +497,7 @@ function wireConnect() {
 }
 
 /* choose */
+const KINDS = [["all", "All"], ["anime", "Anime"], ["manga", "Manga"]], STATES = [["all", "Everything"], ["keep", "Active"], ["hold", "On hold"]];
 function rowState(r) { return r.keep === "list" ? "keep" : r.keep === "linked" ? "linked" : "hold"; }
 function vChoose() {
   const head = `<h1>Choose what stays active</h1>
@@ -412,9 +512,10 @@ function vChoose() {
   const items = rows.map(r => {
     const st = rowState(r);
     const label = st === "hold" ? "On hold" : "Stays active";
+    const meta = `<span class="kind">${r.kind}</span>${r.sites.map(s => `<a class="chip ${s.site}" href="${esc(s.url)}" target="_blank" rel="noopener" title="Open on ${nice(s.site)}">${short(s.site)}</a>`).join("")}`;
     return `<div class="item ${st}"><div class="edge"></div>
-      <div><div class="t" title="${esc(r.title)}">${esc(r.title)}</div>${r.alt.length ? `<div class="alt">${esc(r.alt.join(" / "))}</div>` : ""}</div>
-      <div class="meta"><span class="kind">${r.kind}</span>${r.sites.map(s => `<a class="chip ${s.site}" href="${esc(s.url)}" target="_blank" rel="noopener" title="Open on ${nice(s.site)}">${short(s.site)}</a>`).join("")}</div>
+      <div><div class="t" title="${esc(r.title)}">${esc(r.title)}</div>${r.alt.length ? `<div class="alt">${esc(r.alt.join(" / "))}</div>` : ""}<div class="meta m">${meta}</div></div>
+      <div class="meta">${meta}</div>
       <div class="state"><em>${label}</em><label class="switch"><input type="checkbox" data-ids="${r.ids.join(",")}" ${r.keep ? "checked" : ""} aria-label="${esc(r.title)} stays active"><span></span></label></div>
     </div>`;
   }).join("");
@@ -427,15 +528,18 @@ function vChoose() {
   }).join("");
   return head + gauge() + `<div class="choose"><div>
       <div class="toolbar"><input class="search" id="q" type="search" placeholder="Search titles" value="${esc(q)}" aria-label="Search titles">
-        ${seg("kindF", kindF, [["all", "All"], ["anime", "Anime"], ["manga", "Manga"]])}
-        ${seg("stateF", stateF, [["all", "Everything"], ["keep", "Active"], ["hold", "On hold"]])}
-        <button class="btn" id="scan">Reload</button></div>
+        ${seg("kindF", kindF, KINDS)}
+        ${seg("stateF", stateF, STATES)}
+        <button class="btn icon-btn fbtn" id="fbtn" type="button" aria-label="Filters">${icon(ICON_FILTER, 20)}${(kindF !== "all") + (stateF !== "all") ? `<sup>${(kindF !== "all") + (stateF !== "all")}</sup>` : ""}</button>
+        <button class="btn icon-btn" id="scan" aria-label="Reload">${icon(ICON_RELOAD, 20)}<span class="lbl">Reload</span></button></div>
       <p class="count">${rows.length} of ${S.rows.length} series</p>
       <div class="list">${items || `<div class="empty" style="border:0">No series match these filters.</div>`}</div>
     </div>
-    <aside class="keepbox"><h2>Your keep list</h2>
-      <ul>${keepList || `<li><span style="color:var(--slate)">Empty. Switch a series on, or add a title below.</span></li>`}</ul>
-      <form id="addf"><input id="addv" placeholder="Add a title" aria-label="Add a title"><button class="btn">Add</button></form>
+    <aside class="keepbox${kbOpen ? " open" : ""}"><div class="kb-head" id="kbh"><h2>Your keep list</h2>
+        <span class="kb-n">${S.keep_lines.length} ${S.keep_lines.length === 1 ? "title" : "titles"}</span>${S.unmatched.length ? `<span class="kb-miss">${S.unmatched.length} no match</span>` : ""}
+        <button type="button" class="x kb-chev" id="kbt" aria-expanded="${kbOpen}" aria-label="Show keep list">${icon('<path d="M6 9l6 6 6-6"/>', 20)}</button></div>
+      <div class="kb-body"><ul>${keepList || `<li><span style="color:var(--slate)">Empty. Switch a series on, or add a title below.</span></li>`}</ul>
+      <form id="addf"><input id="addv" placeholder="Add a title" aria-label="Add a title"><button class="btn">Add</button></form></div>
     </aside></div>`;
 }
 function wireChoose() {
@@ -451,6 +555,18 @@ function wireChoose() {
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => save(S.keep_lines.filter(l => l !== b.dataset.del)));
   document.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => save(S.keep_lines.map(l => l === b.dataset.fix ? b.dataset.to : l)));
   $("#addf").onsubmit = e => { e.preventDefault(); const v = $("#addv").value.trim(); if (v) save([...S.keep_lines, v]); };
+  $("#kbh").onclick = () => { if (!matchMedia("(max-width: 900px)").matches) return; kbOpen = !kbOpen; render(); };
+  $("#fbtn").onclick = showFilters;
+}
+function showFilters() {
+  const seg = (id, cur, opts) => `<div class="seg" role="group" id="${id}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
+  $("#layer").innerHTML = `<div class="scrim sheet-wrap" id="fscrim"><div class="sheet" role="dialog" aria-label="Filters"><div class="grab"></div><h2>Filters</h2>
+    <div class="lb">Type</div>${seg("kindS", kindF, KINDS)}<div class="lb">Status</div>${seg("stateS", stateF, STATES)}
+    <div class="row-actions"><button type="button" class="btn primary" id="fdone">Done</button></div></div></div>`;
+  document.querySelectorAll("#kindS button").forEach(b => b.onclick = () => { kindF = b.dataset.v; render(); showFilters(); });
+  document.querySelectorAll("#stateS button").forEach(b => b.onclick = () => { stateF = b.dataset.v; render(); showFilters(); });
+  $("#fdone").onclick = () => $("#layer").innerHTML = "";
+  $("#fscrim").onclick = e => { if (e.target.id === "fscrim") $("#layer").innerHTML = ""; };
 }
 
 /* review */
@@ -468,6 +584,8 @@ function vReview() {
     </section>`;
   }
   const how = (m, k) => m === "direct" ? "Changed directly" : `Import file you upload on ${nice(k)}`;
+  const cards = `<div class="sumcards">${Object.entries(S.per_site).map(([k, v]) => `<div class="sumcard"><span class="chip ${k}">${short(k)}</span><b>${v.name}</b>
+    <span class="nums"><span class="k">${v.keep} stay</span> · <span class="h">${v.hold} on hold</span></span><span class="how">${how(v.method, k)}</span></div>`).join("")}</div>`;
   const sites = Object.entries(S.per_site).map(([k, v]) => `<tr><td><span class="chip ${k}">${short(k)}</span>&nbsp; ${v.name}</td>
     <td class="n k">${v.keep}</td><td class="n h">${v.hold}</td><td class="how">${how(v.method, k)}</td></tr>`).join("");
   const warn = S.unmatched.length ? `<section class="warn"><h2>${S.unmatched.length} keep-list ${S.unmatched.length === 1 ? "title doesn't" : "titles don't"} match anything</h2>
@@ -476,7 +594,7 @@ function vReview() {
   const hold = S.rows.filter(r => !r.keep);
   const t = totals();
   return head + `<p class="lede">This is what will happen on each site. A backup is saved first, and you can undo everything afterwards.</p>` +
-    done + gauge() + `<table class="sum"><thead><tr><th>Site</th><th>Stay active</th><th>Go on hold</th><th>How it's applied</th></tr></thead><tbody>${sites}</tbody></table>` +
+    done + gauge() + `<table class="sum"><thead><tr><th>Site</th><th>Stay active</th><th>Go on hold</th><th>How it's applied</th></tr></thead><tbody>${sites}</tbody></table>` + cards +
     warn + `<h2>Going on hold</h2><div class="holdgrid">${hold.map(r => `<div><span title="${esc(r.title)}">${esc(r.title)}</span>${r.sites.map(s => `<span class="chip ${s.site}" style="flex:none">${short(s.site)}</span>`).join("")}</div>`).join("") || "<div>Nothing. Every series stays active.</div>"}</div>` +
     (S.applied ? "" : `<div class="actionbar"><p>You'll be asked to confirm. Everything can be undone afterwards.</p>
       <button class="btn" onclick="go('choose')">Back to choosing</button>
@@ -531,7 +649,20 @@ async function update() {
 
 refresh().then(() => {
   if (S.updated) toast(`Updated to ${S.updated}`);
-  checkUpdate(true); if (!S.rows && !params.get("view")) { const c = S.config; const any = ["anilist", "myanimelist", "kitsu", "mangaupdates"].some(k => c[k]?.enabled); if (!any) go("connect"); } });
+  checkUpdate(true); if (!S.rows && !params.get("view")) { const c = S.config; const any = ["anilist", "myanimelist", "kitsu", "mangaupdates"].some(k => c[k]?.enabled); if (!any) { view = "connect"; render(); } }
+  if (params.get("diag")) diag(); });
+// Android smoke test: report how the page is laid out (see .github/android-ui-test.py)
+function diag() {
+  let last = "";
+  setInterval(() => {
+    const tab = document.querySelectorAll("#tabs button")[2], r = tab ? tab.getBoundingClientRect() : null;
+    const d = { iw: innerWidth, sw: document.documentElement.scrollWidth, scale: window.visualViewport ? visualViewport.scale : null,
+      dpr: devicePixelRatio, font: getComputedStyle(document.body).fontSize, dark: matchMedia("(prefers-color-scheme: dark)").matches,
+      view, tabs: !!(r && r.width), tab3: r ? [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)] : null };
+    const j = JSON.stringify(d);
+    if (j !== last) { last = j; fetch("/api/diag", { method: "POST", headers: { "Content-Type": "application/json" }, body: j }); }
+  }, 700);
+}
 </script>
 </body>
 </html>

@@ -16,5 +16,6 @@ The first time, Windows may show "Windows protected your PC" because the file is
 - MyAnimeList works without an API client (export file + MAL's import page)
 - AniList API mode or file mode; Kitsu with email/password; MangaUpdates with your normal login
 - One keep line per title covers all sites (matched by MAL ID and alternative titles)
+- Made for phones too: fits the screen, steps in a tab bar at the bottom, and follows dark mode on phone and PC
 
 ⚠️ Only tested against mock versions of the sites so far. Start with the dry run, and try the import-file modes on a few entries first.
