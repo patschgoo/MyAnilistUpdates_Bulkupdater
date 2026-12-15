@@ -11,15 +11,31 @@ no extra packages.
 > couple of entries first: it's not yet confirmed that MAL's and AniList's
 > import pages overwrite entries already on your list.
 
-**Download:** grab `onhold.zip` from the
-[latest release](../../releases/latest), unzip it, and double-click
-`OnHold.bat` (Windows). On macOS/Linux run `python3 onhold_app.py`.
+## Download
+
+**Windows:** download **`OnHold.exe`** from the
+[latest release](../../releases/latest). Nothing to install, no Python needed.
+Put it in its own folder (for example `Documents\OnHold`) and double-click it.
+Your settings, keep list, backups and import files are saved next to it.
+`OnHold-demo.exe` is the same app with made-up data, so you can look around
+first.
+
+The first time, Windows may say "Windows protected your PC" because the file
+isn't code-signed. Click **More info → Run anyway**.
+
+**macOS / Linux (or Windows with Python):** download `onhold.zip`, unzip it,
+and run `python3 onhold_app.py` (on Windows you can double-click `OnHold.bat`).
+Needs Python 3.9+.
+
+To build the exe yourself: `pip install pyinstaller` then
+`pyinstaller OnHold.spec` (the result is `dist/OnHold.exe`).
 
 ## The app (easiest)
 
-Double-click **`OnHold.bat`**. A small window opens in your browser; keep the
-black console window open while you use it. To look around first with made-up
-data, double-click **`OnHold demo.bat`**. Demo mode changes nothing.
+Double-click **`OnHold.exe`** (or `OnHold.bat` from the zip). A small window
+opens in your browser; keep the black console window open while you use it. To
+look around first with made-up data, double-click **`OnHold-demo.exe`** (or
+`OnHold demo.bat`). Demo mode changes nothing.
 
 1. **Connect sites**: switch the sites on, pick how each connects, then
    click *Save and sign in*.

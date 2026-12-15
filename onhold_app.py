@@ -28,7 +28,7 @@ from datetime import datetime
 
 import onhold as oh
 
-APP_DIR = os.path.join(oh.HERE, "app")
+APP_DIR = os.path.join(oh.BUNDLE, "app")
 SITE_URL = {
     "anilist": "https://anilist.co/{kind}/{id}",
     "mal": "https://myanimelist.net/{kind}/{id}",
@@ -497,6 +497,8 @@ def main():
     p.add_argument("--port", type=int, default=8770)
     p.add_argument("--no-browser", action="store_true")
     a = p.parse_args()
+    if getattr(sys, "frozen", False) and "demo" in os.path.basename(sys.executable).lower():
+        a.demo = True  # OnHold-demo.exe
     if a.demo:
         setup_demo()
     host = "0.0.0.0" if a.lan else "127.0.0.1"

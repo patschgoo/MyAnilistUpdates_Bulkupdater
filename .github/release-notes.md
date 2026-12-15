@@ -1,6 +1,14 @@
-First release of OnHold: moves everything you're currently Reading/Watching to On Hold on AniList, MyAnimeList, MangaUpdates and Kitsu, except the titles you keep.
+OnHold moves everything you're currently Reading/Watching to On Hold on AniList, MyAnimeList, MangaUpdates and Kitsu, except the titles you keep.
 
-**Download `onhold.zip` below**, unzip it, and double-click `OnHold.bat` (or `OnHold demo.bat` to try it with made-up data). Needs Python 3.9+, nothing else.
+### Download
+
+- **Windows: `OnHold.exe`** below. Nothing to install. Put it in its own folder (for example `Documents\OnHold`) and double-click it. Your settings, keep list, backups and import files are saved in that folder.
+- **Try it first:** `OnHold-demo.exe` runs the same app with made-up data and changes nothing.
+- **macOS / Linux, or if you have Python:** `onhold.zip`, then run `python3 onhold_app.py` (Windows: `OnHold.bat`). Needs Python 3.9+.
+
+The first time, Windows may show "Windows protected your PC" because the file isn't code-signed. Click **More info → Run anyway**.
+
+### What it does
 
 - Local app with 4 steps: connect sites, choose what stays, review and apply, undo
 - Command-line script with dry run, backup and undo

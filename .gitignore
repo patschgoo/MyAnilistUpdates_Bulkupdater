@@ -7,3 +7,5 @@ backups/
 *.xml
 *.xml.gz
 __pycache__/
+build/
+dist/
