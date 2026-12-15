@@ -25,12 +25,17 @@ import onhold_app as ohapp
 from . import update
 
 Activity = jclass("android.app.Activity")
+Color = jclass("android.graphics.Color")
+Configuration = jclass("android.content.res.Configuration")
 ContentValues = jclass("android.content.ContentValues")
 Environment = jclass("android.os.Environment")
 Intent = jclass("android.content.Intent")
 MediaStore = jclass("android.provider.MediaStore")
 OpenableColumns = jclass("android.provider.OpenableColumns")
 Uri = jclass("android.net.Uri")
+WindowInsetsControllerCompat = jclass("androidx.core.view.WindowInsetsControllerCompat")
+# The page's background (--mist in app/index.html), light and dark.
+PAGE_BG = {False: "#E8ECF2", True: "#12161F"}
 SERVER_PORT = None
 
 
@@ -60,11 +65,50 @@ class OnHold(toga.App):
         self.base = f"http://127.0.0.1:{SERVER_PORT}"
         print(f"OnHold server running at {self.base}")
 
-        self.web = toga.WebView(url=self.base + "/", on_navigation_starting=self.navigate,
-                                style=Pack(flex=1))
+        activity = self._impl.native
+        # The smoke test starts the app with "--es diag 1" to get page measurements in the log.
+        diag = activity.getIntent().getStringExtra("diag")
+        self.web = toga.WebView(url=self.base + ("/?diag=1" if diag else "/"),
+                                on_navigation_starting=self.navigate, style=Pack(flex=1))
+        # Lay the page out at the phone's width like a browser does (it has a viewport tag),
+        # instead of Android's zoomed-in default, with no pinch or double-tap zoom and the
+        # app's own text size.
+        settings = self.web._impl.native.getSettings()
+        settings.setUseWideViewPort(True)
+        settings.setLoadWithOverviewMode(True)
+        settings.setSupportZoom(False)
+        settings.setBuiltInZoomControls(False)
+        settings.setTextZoom(100)
+
         self.main_window = toga.MainWindow(title=self.formal_name)
         self.main_window.content = self.web
         self.main_window.show()
+
+        # The page has its own header: no Android title bar, and the system bars take the
+        # page's colour (it follows the phone's dark mode).
+        activity.getSupportActionBar().hide()
+        night = (activity.getResources().getConfiguration().uiMode
+                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        window = activity.getWindow()
+        window.setStatusBarColor(Color.parseColor(PAGE_BG[night]))
+        window.setNavigationBarColor(Color.parseColor(PAGE_BG[night]))
+        bars = WindowInsetsControllerCompat(window, window.getDecorView())
+        bars.setAppearanceLightStatusBars(not night)
+        bars.setAppearanceLightNavigationBars(not night)
+
+        # Back goes back inside the page (closes a dialog, then the previous step);
+        # on the first screen it closes the app.
+        back = getattr(self._impl, "back_callback", None)
+        if back is not None:
+            self._impl.android_handleOnBackPressed = self.on_back
+            back.setEnabled(True)
+
+    def on_back(self):
+        async def go():
+            handled = await self.web.evaluate_javascript("typeof onBack === 'function' && onBack()")
+            if not handled:
+                self._impl.native.finish()
+        self.loop.create_task(go())
 
     # ------------------------------------------------------------------ links
     def navigate(self, widget, url, **kwargs):
