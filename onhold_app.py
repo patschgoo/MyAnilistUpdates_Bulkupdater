@@ -273,7 +273,7 @@ def state():
         "per_site": per_site, "unmatched": STATE.get("unmatched", []), "suggest": STATE.get("suggest", {}),
         "applied": STATE["applied"], "files": list_files(),
         "undo": {"time": undo["time"], "count": len(undo["entries"])} if undo and undo.get("entries") else None,
-        "job": job_view(), "demo": DEMO,
+        "job": job_view(), "demo": DEMO, "android": ANDROID,
     }
 
 
@@ -372,6 +372,7 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 # demo mode: sample data, nothing touches the real sites
 # --------------------------------------------------------------------------- #
 DEMO = False
+ANDROID = False  # set by the Android app (android/onhold_android)
 DEMO_AL = {
     "ANIME": [("Sousou no Frieren", "Frieren: Beyond Journey's End", "葬送のフリーレン", 52991, 154587),
               ("ONE PIECE", "ONE PIECE", "ワンピース", 21, 21),
@@ -401,14 +402,7 @@ def setup_demo():
     DEMO = True
     d = os.path.join(oh.HERE, "demo")
     os.makedirs(d, exist_ok=True)
-    oh.HERE = d
-    for name, attr in [("config.json", "CONFIG"), ("tokens.json", "TOKENS"), ("keep.txt", "KEEP"),
-                       ("current.txt", "CURRENT")]:
-        setattr(oh, attr, os.path.join(d, name))
-    oh.BACKUPS = os.path.join(d, "backups")
-    oh.UNDO = os.path.join(oh.BACKUPS, "last_moved.json")
-    oh.TITLE_CACHE = os.path.join(oh.BACKUPS, "title_cache.json")
-    oh.CONFIG_EXAMPLE = os.path.join(os.path.dirname(oh.CONFIG_EXAMPLE), "config.example.json")
+    oh.set_home(d)
     oh.save_json(oh.CONFIG, {
         "types": ["anime", "manga"],
         "anilist": {"enabled": True, "mode": "api", "client_id": "12345", "username": "ShelfReader"},

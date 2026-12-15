@@ -23,12 +23,19 @@ first.
 The first time, Windows may say "Windows protected your PC" because the file
 isn't code-signed. Click **More info → Run anyway**.
 
+**Android:** download **`OnHold.apk`** from the same release on your phone and
+open it. Android asks once to allow installing apps from your browser; allow
+it, then tap *Install* (Android 10 or newer). The app works the same as on the
+PC. For MyAnimeList export mode, tap *Choose export files* after exporting your
+lists, and *Save to Downloads* puts the import files in `Downloads/OnHold`.
+
 **macOS / Linux (or Windows with Python):** download `onhold.zip`, unzip it,
 and run `python3 onhold_app.py` (on Windows you can double-click `OnHold.bat`).
 Needs Python 3.9+.
 
 To build the exe yourself: `pip install pyinstaller` then
-`pyinstaller OnHold.spec` (the result is `dist/OnHold.exe`).
+`pyinstaller OnHold.spec` (the result is `dist/OnHold.exe`). The APK is built
+with BeeWare Briefcase from `pyproject.toml` (`briefcase package android -p apk`).
 
 ## The app (easiest)
 
