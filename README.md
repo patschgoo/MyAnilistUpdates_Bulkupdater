@@ -2,123 +2,130 @@
 
 Moves everything you're currently **Reading / Watching** to **On Hold** on
 AniList, MyAnimeList, MangaUpdates and Kitsu, except the titles you choose to
-keep. Comes as a small local app and a command-line script. Python 3.9+ only,
-no extra packages.
+keep. It runs on your own PC or phone and only talks to the list sites.
 
 > **Status: early, untested on real accounts.** It has only been tested
-> against mock versions of the sites. Always start with the dry run (the app's
-> review step, or `python onhold.py run`), and try the import-file modes on a
-> couple of entries first: it's not yet confirmed that MAL's and AniList's
-> import pages overwrite entries already on your list.
+> against mock versions of the sites. Always look at the review step (or the
+> dry run, `python onhold.py run`) before applying, and try the import-file
+> modes on a couple of entries first: it's not yet confirmed that MAL's and
+> AniList's import pages overwrite entries already on your list.
 
-## Download
+## Install
 
-**Windows:** download **`OnHold.exe`** from the
-[latest release](../../releases/latest). Nothing to install, no Python needed.
-Put it in its own folder (for example `Documents\OnHold`) and double-click it.
-Your settings, keep list, backups and import files are saved next to it.
-`OnHold-demo.exe` is the same app with made-up data, so you can look around
-first.
+Everything is on the [latest release](../../releases/latest) page.
 
-The first time, Windows may say "Windows protected your PC" because the file
-isn't code-signed. Click **More info → Run anyway**.
+### Windows: `OnHold.exe`
 
-**Android:** download **`OnHold.apk`** from the same release on your phone and
-open it. Android asks once to allow installing apps from your browser; allow
-it, then tap *Install* (Android 10 or newer). The app works the same as on the
-PC. For MyAnimeList export mode, tap *Choose export files* after exporting your
-lists, and *Save to Downloads* puts the import files in `Downloads/OnHold`.
+1. Download **`OnHold.exe`**. Nothing to install, no Python needed.
+2. Put it in its own folder (for example `Documents\OnHold`). Your settings,
+   keep list, backups and import files are saved in that folder.
+3. Double-click it. The first time, Windows may say **"Windows protected your
+   PC"** because the file isn't code-signed. Click **More info**, then
+   **Run anyway**.
+4. The app opens in your browser. Keep the black console window open while you
+   use it; closing it stops the app.
 
-**macOS / Linux (or Windows with Python):** download `onhold.zip`, unzip it,
-and run `python3 onhold_app.py` (on Windows you can double-click `OnHold.bat`).
-Needs Python 3.9+.
+Want to look around first? `OnHold-demo.exe` is the same app with made-up
+data. It changes nothing.
 
-To build the exe yourself: `pip install pyinstaller` then
-`pyinstaller OnHold.spec` (the result is `dist/OnHold.exe`). The APK is built
-with BeeWare Briefcase from `pyproject.toml` (`briefcase package android -p apk`).
+### Android: `OnHold.apk`
 
-## The app (easiest)
+1. Open the release page on your phone and download **`OnHold.apk`**.
+2. Open the file. Android asks once to allow installing apps from your
+   browser; allow it, then tap **Install**. Needs Android 10 or newer.
+3. Open OnHold from your app drawer. It works the same as on the PC.
 
-Double-click **`OnHold.exe`** (or `OnHold.bat` from the zip). A small window
-opens in your browser; keep the black console window open while you use it. To
-look around first with made-up data, double-click **`OnHold-demo.exe`** (or
-`OnHold demo.bat`). Demo mode changes nothing.
+For MyAnimeList in export mode, tap **Choose export files** after exporting
+your lists. **Save to Downloads** puts the import files in `Downloads/OnHold`.
 
-**Updates:** the *Update* button next to the name checks for a new release.
-It turns orange when there is one; tap it to download and install it. On
-Android 12+ updates install without asking after the first one; on Windows the
-exe replaces itself and reopens.
+### macOS / Linux, or Windows with Python: `onhold.zip`
 
-1. **Connect sites**: switch the sites on, pick how each connects, then
-   click *Save and sign in*.
-2. **Choose what stays**: click *Load my lists*. A series that's on several
+Unzip it and run `python3 onhold_app.py` (on Windows you can double-click
+`OnHold.bat`, or `OnHold demo.bat` for the demo). Needs Python 3.9+, no extra
+packages. This is also where the command-line script lives (see below).
+
+## Updating
+
+The **Update** button next to the OnHold name checks for a new release. When
+there is one it turns orange and shows the new version; tap it to download and
+install it.
+
+- **Windows:** the exe replaces itself and opens again in a new browser tab.
+- **Android:** Android asks you to confirm the install. On Android 12 and newer,
+  later updates install without asking.
+- **Python / zip:** the button opens the release page so you can download the
+  new zip yourself.
+
+Versions 1.0.2 and older have no Update button. Install the latest release by
+hand once (on Android, just install the new APK over the old one); after that,
+the button takes care of it.
+
+## Using the app
+
+The app has four steps. On a phone they're in the tab bar at the bottom; on a
+PC they're on the left. It follows your system's light or dark mode.
+
+1. **Connect sites**: choose *Anime* and/or *Manga*, switch on the sites you
+   use, pick how each one connects (see the table below), then click
+   **Save and sign in**.
+2. **Choose what stays**: click **Load my lists**. A series that's on several
    sites is one row, so one switch covers all of them. Switch on what you're
-   actually still reading or watching.
+   actually still reading or watching. Search and filters help with long lists.
 3. **Review and apply**: check what goes on hold on each site, then click
-   *Put … on hold*. For file modes (MAL export, AniList import file) you get
-   files to download, plus a link to the import page.
-4. **Undo**: moves the last batch back.
+   **Put … on hold**. A backup is saved first. Sites connected directly change
+   right away. For file modes (MAL export, AniList import file) you get files
+   to download, plus a link to the site's import page where you upload them.
+4. **Undo**: moves the last batch back to Reading/Watching (with undo files to
+   upload for file modes).
 
-Passwords and tokens are asked for in a dialog when they're needed. Everything
-runs on your PC; the app only talks to the list sites.
-(`python onhold_app.py --lan` makes it reachable from your phone on the same
-Wi-Fi. Only do that on your home network.)
+Passwords are asked for in a dialog when they're needed, unless you saved them.
 
-The same features are available from the command line, as described below.
-
----
-
-Moves everything you're currently **Reading / Watching** to **On Hold**, except
-the titles in `keep.txt`. It always runs a dry run first, saves a backup and
-can undo.
+### How each site connects
 
 | Site | How it connects | Setup effort |
 |---|---|---|
-| AniList, **api mode** | free API client, approved instantly | 2 min |
-| AniList, **file mode** | public list + AniList's import page | none |
-| MyAnimeList, **export mode** (default) | your list export file + MAL's import page | none |
-| MyAnimeList, **api mode** | MAL API client | form + approval |
+| AniList, **API client** | free API client, approved instantly | 2 min |
+| AniList, **import file** | public list + AniList's import page | none |
+| MyAnimeList, **export file** (default) | your list export + MAL's import page | none |
+| MyAnimeList, **API client** | MAL API client | form + approval |
 | Kitsu | email + password | none |
 | MangaUpdates | username + password | none |
 
-**Matching across sites:** you only need to list a title once. If it's kept on
+- **AniList, API client:** go to https://anilist.co/settings/developer, click
+  **Create New Client**, use any name and set the redirect URL to
+  `https://anilist.co/api/v2/oauth/pin`. Paste the client **ID** (a number)
+  into OnHold.
+- **AniList, import file:** enter your username; your list has to be public.
+  Applying writes `anilist_anime_IMPORT_ME.xml` / `anilist_manga_IMPORT_ME.xml`
+  to upload at https://anilist.co/settings/import. Entries without a MAL ID
+  can't go in a file, so OnHold lists those for you to pause by hand.
+- **MyAnimeList, export file:** export the **anime list** and the **manga
+  list** at https://myanimelist.net/panel.php?go=export. On the PC put both
+  `.xml.gz` files in the OnHold folder (the newest ones are used); on Android
+  tap *Choose export files*. Re-export before each run, because the export is a
+  snapshot. Upload the resulting `mal_..._IMPORT_ME.xml` files at
+  https://myanimelist.net/import.php using **MyAnimeList Import**. They only
+  contain the entries being moved.
+- **MyAnimeList, API client:** create a client at
+  https://myanimelist.net/apiconfig with redirect URL
+  `http://localhost:8765/callback`.
+- **Kitsu / MangaUpdates:** enter your email or username. Leave the password
+  empty to be asked each time.
+
+**Matching across sites:** you only need to keep a title once. If it's kept on
 one site, the same title is kept on every other site too. Entries are linked by
 MAL ID (AniList, Kitsu and MAL all know it) or by any of the title's names
-(romaji, English, Japanese, synonyms). If a `keep.txt` line still doesn't match,
-the script looks up more names: for MAL entries through Jikan (a free, read-only
-MAL mirror, no login) and for MangaUpdates through its own API.
+(romaji, English, Japanese, synonyms). If that still doesn't match, OnHold
+looks up more names: for MAL entries through Jikan (a free, read-only MAL
+mirror, no login) and for MangaUpdates through its own API.
 
-Needs Python 3.9+ (python.org). No extra packages.
+## Command line
 
-## Setup
-
-1. Unzip the release, e.g. to `C:\Tools\onhold`. Run `python onhold.py list` once; it
-   creates `config.json`. Open that file and set `"enabled"` to `true` or
-   `false` for each site.
-
-2. **AniList (file mode, no client):** set `"mode": "file"` and your
-   `username`. Your list has to be public. `--apply` writes
-   `anilist_anime_IMPORT_ME.xml` / `anilist_manga_IMPORT_ME.xml`; upload them at
-   https://anilist.co/settings/import. Entries without a MAL ID can't go in a
-   file, so the script lists those for you to pause by hand.
-   **AniList (api mode):** go to https://anilist.co/settings/developer and click
-   **Create New Client**. Use any name, and set the redirect URL to
-   `https://anilist.co/api/v2/oauth/pin`. Put the client **ID** (a number) in
-   `anilist.client_id`.
-
-3. **MyAnimeList (export mode, no client):**
-   go to https://myanimelist.net/panel.php?go=export and export the **anime
-   list** and the **manga list**. Put both `.xml.gz` files in this folder. The
-   newest ones are picked up automatically. Re-export before each run, because
-   the file is a snapshot.
-   *(api mode instead: set `"mode": "api"` and add a client ID from
-   https://myanimelist.net/apiconfig with redirect URL
-   `http://localhost:8765/callback`.)*
-
-4. **Kitsu / MangaUpdates:** fill in your email or username. Leave the
-   password empty and the script asks for it without showing it.
-
-## Use
+The zip also contains `onhold.py`, which does the same as the app from a
+terminal. Run `python onhold.py list` once; it creates `config.json`. Open it
+and set `"enabled"` and `"mode"` for each site (`"api"` or `"file"` for
+AniList, `"export"` or `"api"` for MAL), plus the IDs and usernames described
+above.
 
 ```
 python onhold.py login          # once: signs in to the sites
@@ -132,12 +139,13 @@ python onhold.py run            # DRY RUN: KEEP / HOLD per site, nothing changes
 python onhold.py run --apply    # do it (asks "yes" first)
 python onhold.py undo           # move the last batch back
 ```
-For MAL in export mode, `--apply` writes `mal_anime_IMPORT_ME.xml` and
-`mal_manga_IMPORT_ME.xml`. Upload each one at https://myanimelist.net/import.php
-using **MyAnimeList Import**. They only contain the entries being moved. To
-undo, upload the `mal_..._undo.xml` files the same way.
 
-Options: `--only anilist,mal,kitsu,mu` and `--types anime` or `--types manga`.
+Options: `--only anilist,mal,kitsu,mu`, `--types anime` or `--types manga`,
+and `--yes` to skip the confirmation. To undo a file-mode run, upload the
+`..._undo.xml` files on the import page the same way.
+
+`python onhold_app.py --lan` makes the app reachable from a phone on the same
+Wi-Fi (only do that on your home network). With the APK you don't need this.
 
 ## Notes
 
@@ -146,8 +154,19 @@ Options: `--only anilist,mal,kitsu,mu` and `--types anime` or `--types manga`.
 - In the dry run, "(same as a kept title on another site)" means the entry is
   kept because of cross-site matching, not because of its own keep.txt line.
 - If you sync AniList and MAL with another tool, clean up only one of them
-  (`--only anilist`) and let the sync tool copy it over.
-- `tokens.json` holds your logins. Don't share it.
+  (`--only anilist`, or switch the other site off in the app) and let the sync
+  tool copy it over.
+- `tokens.json` holds your logins and `config.json` may hold passwords. Don't
+  share them.
+
+## Building it yourself
+
+- **Windows exe:** `pip install pyinstaller`, then `pyinstaller OnHold.spec`
+  (the result is `dist/OnHold.exe`).
+- **Android APK:** built with BeeWare Briefcase from `pyproject.toml`
+  (`briefcase package android -p apk`).
+- **Releases:** pushing a `v*` tag, or running the *Release* workflow from the
+  Actions tab, builds the exe, APK and zip and publishes them.
 
 ## Credits
 
